@@ -7,5 +7,5 @@ node_modules/
 TestResults/
 .DS_Store
 *.tmp
-.pi
-.codegraph
+.pi/skills/
+.codegraph/

@@ -15,7 +15,7 @@ namespace RepoWeaver.Tests;
 public class LivePiRpcTests
 {
     // Machine-specific, timing-sensitive diagnostics. Opt-in via PW_LIVE_TESTS=1 so a host that merely has pi installed does not flake normal test runs.
-    private static bool LiveEnvAvailable(string workingDirectory = "/home/win/Projects/Distillr/")
+    private static bool LiveEnvAvailable(string workingDirectory = "/Projects/test/")
         => Environment.GetEnvironmentVariable("PW_LIVE_TESTS") == "1" && Directory.Exists(workingDirectory) && FindPi() != null;
 
     private static string? FindPi()
@@ -33,10 +33,10 @@ public class LivePiRpcTests
     [Fact]
     public async Task Diagnostic_Bare_Process_Start_Boots()
     {
-        if (!LiveEnvAvailable()) return;   // machine-specific diagnostic — skip where pi/Distillr are absent
+        if (!LiveEnvAvailable()) return;   // machine-specific diagnostic — skip where pi/test are absent
         var psi = new ProcessStartInfo("pi", "--model qwen3.8-UD --mode rpc --no-session")
         {
-            WorkingDirectory = "/home/win/Projects/Distillr/",
+            WorkingDirectory = "/Projects/test/",
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
@@ -63,10 +63,10 @@ public class LivePiRpcTests
     [Fact]
     public async Task Diagnostic_PumpMirror_NoWrites_Boots()
     {
-        if (!LiveEnvAvailable()) return;   // machine-specific diagnostic — skip where pi/Distillr are absent
+        if (!LiveEnvAvailable()) return;   // machine-specific diagnostic — skip where pi/test are absent
         var psi = new ProcessStartInfo("pi", "--model qwen3.8-UD --mode rpc --no-session")
         {
-            WorkingDirectory = "/home/win/Projects/Distillr/",
+            WorkingDirectory = "/home/win/Projects/test/",
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
@@ -93,10 +93,10 @@ public class LivePiRpcTests
     [Fact]
     public async Task Diagnostic_Response_Echo_Boots()
     {
-        if (!LiveEnvAvailable()) return;   // machine-specific diagnostic — skip where pi/Distillr are absent
+        if (!LiveEnvAvailable()) return;   // machine-specific diagnostic — skip where pi/test are absent
         var psi = new ProcessStartInfo("pi", "--model qwen3.8-UD --mode rpc --no-session")
         {
-            WorkingDirectory = "/home/win/Projects/Distillr/",
+            WorkingDirectory = "/home/win/Projects/test/",
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
@@ -130,9 +130,9 @@ public class LivePiRpcTests
     [Fact]
     public async Task Live_Pi_Session_AcceptsPrompt_And_CompletesTurn()
     {
-        if (!LiveEnvAvailable(Environment.GetEnvironmentVariable("PW_LIVE_CWD") ?? "/home/win/Projects/Distillr/")) return;   // machine-specific diagnostic — skip where pi/cwd are absent
+        if (!LiveEnvAvailable(Environment.GetEnvironmentVariable("PW_LIVE_CWD") ?? "/Projects/test/")) return;   // machine-specific diagnostic — skip where pi/cwd are absent
         var model = Environment.GetEnvironmentVariable("PW_LIVE_MODEL") ?? "qwen3.8-UD";   // live DB's Projects.DefaultModelName (LM Studio, running).
-        string workingDirectory = Environment.GetEnvironmentVariable("PW_LIVE_CWD") ?? "/home/win/Projects/Distillr/";
+        string workingDirectory = Environment.GetEnvironmentVariable("PW_LIVE_CWD") ?? "/Projects/test/";
 
         var frameKinds = new ConcurrentBag<string>();
         EventHandler<AgentProgressEventModel> capture = (_, e) =>
@@ -172,10 +172,10 @@ public class LivePiRpcTests
     [Fact]
     public async Task Diagnostic_PromptWrite_At_Boot()
     {
-        if (!LiveEnvAvailable()) return;   // machine-specific diagnostic — skip where pi/Distillr are absent
+        if (!LiveEnvAvailable()) return;   // machine-specific diagnostic — skip where pi/test are absent
         var psi = new ProcessStartInfo("pi", "--model qwen3.8-UD --mode rpc --no-session")
         {
-            WorkingDirectory = "/home/win/Projects/Distillr/",
+            WorkingDirectory = "/Projects/test/",
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
