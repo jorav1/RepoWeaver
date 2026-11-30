@@ -1,0 +1,137 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepoWeaver.ViewModels"
+             xmlns:m="using:RepoWeaver.Models"
+             x:Name="Root"
+             x:Class="RepoWeaver.Views.IssueConfigurationView"
+             x:DataType="vm:IssueConfigurationViewModel">
+
+         
+
+    <ScrollViewer>
+        <StackPanel Margin="12,10" Spacing="14">
+
+            <!-- General Settings -->
+            <Border Classes="Card">
+                <StackPanel Margin="8,6,0,0" Spacing="8">
+                    <TextBlock Text="General Settings" FontSize="16" FontWeight="SemiBold"/>
+                    <Grid ColumnDefinitions="2*, 8*">
+                        <TextBlock Grid.Column="0" Text="Max Issues to Retrieve" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" Text="{Binding IssueConfig.MaxIssuesToRetrieve}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+
+                   <!-- Filters -->
+            <Border Classes="Card">
+                <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Grid.Column="0" Margin="8,6,0,0" Spacing="8">
+
+                        <TextBlock Text="Filters" FontSize="16" FontWeight="SemiBold"/>
+
+                        <!-- New filter input -->
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="New Filter Expression" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding NewFilterExpression}" PlaceholderText="e.g. label=ready or state=open"/>
+                        </Grid>
+                        <Button Content="Add Filter" HorizontalAlignment="Left" Command="{Binding AddFilterCommand}"/>
+
+                        <!-- List of filters -->
+                        <ItemsControl ItemsSource="{Binding IssueFilters}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="4"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:IssueFilterModel">
+                                    <Border Classes="Card" Margin="0,4,8,4">
+                                        <StackPanel Spacing="6">
+                                            <TextBox Text="{Binding FilterExpression}" PlaceholderText="expression"/>
+                                            <CheckBox Content="Enabled" IsChecked="{Binding Enabled}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Button Content="Save All Filters" HorizontalAlignment="Left" Command="{Binding SaveAllFiltersCommand}"/>
+
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+
+            <!-- Sources -->
+            <Border Classes="Card">
+                <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Grid.Column="0" Margin="8,6,0,0" Spacing="8">
+
+                        <TextBlock Text="Issue / Ticket Source" FontSize="16" FontWeight="SemiBold"/>
+                                      
+                        
+                        <!-- List of sources -->
+                        <ItemsControl ItemsSource="{Binding IssueSources}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:IssueSourceModel">
+                                    <Border Classes="Card" Margin="0,4,0,4">
+                                        <Grid ColumnDefinitions="*, Auto">
+                                            <StackPanel Grid.Column="0" Spacing="6">
+                                                <TextBlock Text="{Binding Name}" FontSize="14"/>
+
+                                             <Grid ColumnDefinitions="2*, 8*">
+                                                    <!-- Working dropdown — items from the view-model's Providers; per-row two-way Provider binding. -->
+                                                    <TextBlock Grid.Column="0" Text="Provider" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <ComboBox Grid.Column="1" ItemsSource="{Binding #Root.DataContext.Providers}"
+                                                             SelectedItem="{Binding Provider, Mode=TwoWay}"/>
+                                             </Grid>
+                                                <Grid ColumnDefinitions="2*, 8*">
+                                                    <TextBlock Grid.Column="0" Text="Base URL" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <TextBox Grid.Column="1" Text="{Binding BaseUrl}" Margin="0,0,0,0"/>
+                                                </Grid>
+
+                                                <Grid ColumnDefinitions="2*, 8*">
+                                                    <TextBlock Grid.Column="0" Text="Owner/Organization" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <TextBox Grid.Column="1" Text="{Binding OwnerOrOrganization}" Margin="0,0,0,0"/>
+                                                </Grid>
+
+                                                <Grid ColumnDefinitions="2*, 8*">
+                                                    <TextBlock Grid.Column="0" Text="Repository/Project" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <TextBox Grid.Column="1" Text="{Binding RepositoryOrProject}" Margin="0,0,0,0"/>
+                                                </Grid>
+
+                                                <Grid ColumnDefinitions="2*, 8*">
+                                                    <TextBlock Grid.Column="0" Text="Username" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <TextBox Grid.Column="1" Text="{Binding Username}" Margin="0,0,0,0"/>
+                                                </Grid>
+
+                                                <Grid ColumnDefinitions="2*, 8*">
+                                                    <TextBlock Grid.Column="0" Text="Password" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <TextBox Grid.Column="1" Text="{Binding Password}" PasswordChar="*" Margin="0,0,0,0"/>
+                                                </Grid>
+
+                                                <Grid ColumnDefinitions="2*, 8*">
+                                                    <TextBlock Grid.Column="0" Text="Access Token" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <TextBox Grid.Column="1" Text="{Binding AccessToken}" Margin="0,0,0,0"/>
+                                                </Grid>
+
+                                                <CheckBox Content="Enabled" IsChecked="{Binding Enabled}"/>
+
+                                                <CheckBox Content="Is Default" IsChecked="{Binding IsDefault}"/>
+
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

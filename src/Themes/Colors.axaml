@@ -1,0 +1,85 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Gold -->
+    <Color x:Key="GoldPrimary">#D4AF37</Color>
+    <Color x:Key="GoldBright">#FFD700</Color>
+    <Color x:Key="GoldDark">#A67C00</Color>
+
+    <!-- Silver -->
+    <Color x:Key="SilverPrimary">#C0C0C0</Color>
+    <Color x:Key="SilverLight">#E5E5E5</Color>
+
+    <!-- Backgrounds -->
+    <Color x:Key="BackgroundPrimary">#0D0D10</Color>
+    <Color x:Key="BackgroundSecondary">#1A1A1D</Color>
+    <Color x:Key="BackgroundTertiary">#222228</Color>
+
+    <!-- Text -->
+    <Color x:Key="TextPrimary">#FFFFFF</Color>
+    <Color x:Key="TextSecondary">#C0C0C0</Color>
+
+    <!-- Status -->
+    <Color x:Key="SuccessColor">#4CAF50</Color>
+    <Color x:Key="WarningColor">#FFB300</Color>
+    <Color x:Key="ErrorColor">#D32F2F</Color>
+    <Color x:Key="BorderColor">#333333</Color>
+    <Color x:Key="OverlayColor">#80000000</Color>
+
+    <!-- ===================================================== -->
+    <!-- Markdown Syntax -->
+    <!-- ===================================================== -->
+
+    <!-- # Heading -->
+    <Color x:Key="MarkdownHeading">#D4AF37</Color>
+
+    <!-- ## Smaller headings -->
+    <Color x:Key="MarkdownHeadingSecondary">#E0C46A</Color>
+
+    <!-- Normal markdown punctuation (# * ` etc.) -->
+    <Color x:Key="MarkdownSyntax">#1c8a00</Color>
+
+    <!-- Bold -->
+    <Color x:Key="MarkdownBold">#FFD700</Color>
+
+    <!-- Italic -->
+    <Color x:Key="MarkdownItalic">#D8C27A</Color>
+
+    <!-- Inline code -->
+    <Color x:Key="MarkdownInlineCode">#81C784</Color>
+
+    <!-- Code fence -->
+    <Color x:Key="MarkdownCodeFence">#64B5F6</Color>
+
+    <!-- Blockquote -->
+    <Color x:Key="MarkdownQuote">#90A4AE</Color>
+
+    <!-- Lists -->
+    <Color x:Key="MarkdownList">#4FC3F7</Color>
+
+    <!-- Links -->
+    <Color x:Key="MarkdownLink">#4DB6E5</Color>
+
+    <!-- URL part -->
+    <Color x:Key="MarkdownUrl">#80CBC4</Color>
+
+    <!-- Horizontal rule -->
+    <Color x:Key="MarkdownRule">#55555F</Color>
+
+    <!-- Variables -->
+    <Color x:Key="MarkdownVariable">#FFB74D</Color>
+
+    <!-- Prompt section titles -->
+    <Color x:Key="MarkdownPromptSection">#FFD54F</Color>
+
+    <!-- JSON example -->
+    <Color x:Key="MarkdownJson">#81C784</Color>
+
+    <Color x:Key="MarkdownInlineCodeBackground">#1E2B22</Color>
+
+    <Color x:Key="MarkdownCodeBlockBackground">#16181C</Color>
+
+    <Color x:Key="MarkdownVariableBackground">#3B2D1A</Color>
+
+</ResourceDictionary>

@@ -1,0 +1,238 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:RepoWeaver.ViewModels"
+             xmlns:models="using:RepoWeaver.Models"
+             xmlns:controls="using:RepoWeaver.Views.Controls"
+             x:Class="RepoWeaver.Views.KnowledgeBaseView"
+             x:DataType="vm:KnowledgeBaseViewModel">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="FileTemplate" x:DataType="models:KnowledgeFileModel">
+            <Grid ColumnDefinitions="24,*">
+                <TextBlock Text="📄"/>
+                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+            </Grid>                                
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <!-- Header -->
+
+        <StackPanel Spacing="4" Margin="0,8">
+
+            <TextBlock
+                Text="Knowledge Base"
+                FontSize="22"
+                FontWeight="Bold"/>
+
+            <TextBlock
+                Text="Manage the project's documentation vault."
+                Opacity="0.7"/>
+
+        </StackPanel>
+
+        <!-- Status Card -->
+
+        <Border
+            Grid.Row="1"
+            Classes="Card"
+            Margin="0,8"
+            Padding="12">
+
+            <Grid ColumnDefinitions="Auto,*">
+
+                <StackPanel Grid.Column="0"
+                            Spacing="4">
+
+                    <TextBlock Text="Repository"/>
+                    <TextBlock Text="{Binding KnowledgeBase.RepositoryPath}" MaxWidth="300" TextWrapping="Wrap"/>
+
+                    <TextBlock Text="Status" Margin="0,8,0,0"/>
+                    <TextBlock Text="{Binding StatusMessage}" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="400"/>
+
+                    <TextBlock Text="Documentation Folder" Margin="0,8,0,0"/>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox
+                            Grid.Column="0"
+                            Text="{Binding DocumentationFolder, Mode=TwoWay}"
+                            PlaceholderText="e.g. docs"/>
+                        <Button
+                            Grid.Column="1"
+                            Classes="Secondary" Content="Reload"
+                            Margin="8,0,0,0"
+                            Command="{Binding ReloadDocumentationFolderCommand}"/>
+                    </Grid>
+
+                </StackPanel>
+
+                <StackPanel Grid.Column="1"
+                            Margin="24,0,0,0"
+                            Spacing="8">
+
+                    <Button
+                        Content="Create Knowledge Base"
+                        Command="{Binding CreateVaultCommand}"
+                        IsVisible="{Binding CanCreateVault}"/>
+
+                    <Button
+                        Classes="Secondary" Content="Refresh"
+                        Command="{Binding RefreshCommand}"
+                        IsVisible="{Binding CanManageVault}"/>
+
+                    <Button
+                        Classes="Secondary" Content="Regenerate Templates"
+                        Command="{Binding RegenerateTemplatesCommand}"
+                        IsVisible="{Binding CanManageVault}"/>
+
+                </StackPanel>
+
+            </Grid>
+
+        </Border>
+
+        <!-- Explorer — hidden until a documentation folder name is set -->
+
+        <Grid
+            Grid.Row="2"
+            IsVisible="{Binding HasDocumentationFolder}"
+            ColumnDefinitions="300,8,*">
+
+            <!-- Folders -->
+
+            <Border Classes="Card"
+                    Padding="10">
+
+                <DockPanel>
+
+                    <StackPanel
+                        DockPanel.Dock="Bottom"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Margin="0,8,0,0"
+                        Spacing="8">
+
+                        <Button
+                            Width="90"
+                            Classes="Secondary" Content="+ Folder"
+                            Command="{Binding AddFolderCommand}"/>
+
+                        <Button
+                            Width="90"
+                            Classes="Secondary" Content="- Folder"
+                            Command="{Binding RemoveFolderCommand}"/>
+
+                    </StackPanel>
+
+                    <StackPanel>
+
+                        <TextBlock
+                            Text="Folders"
+                            FontWeight="Bold"
+                            Margin="0,0,0,8"/>
+
+                        <ListBox
+                            ItemsSource="{Binding KnowledgeBase.Folders}"
+                            SelectedItem="{Binding KnowledgeBase.SelectedFolder, Mode=TwoWay}">
+
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:KnowledgeFolderModel">
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+
+                        </ListBox>
+
+                    </StackPanel>
+
+                </DockPanel>
+
+            </Border>
+
+            <!-- Files -->
+
+            <Border
+                Grid.Column="2"
+                Classes="Card"
+                Padding="10">
+
+                <DockPanel>
+
+                    <StackPanel
+                        DockPanel.Dock="Bottom"
+                            Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                Margin="0,8,0,0"
+                                Spacing="8">
+
+                        <Button
+                            Width="120"
+                            Classes="Secondary" Content="+ Markdown"
+                            Command="{Binding AddMarkdownCommand}"/>
+
+                        <Button
+                            Width="120"
+                            Classes="Secondary" Content="- Markdown"
+                            Command="{Binding DeleteMarkdownCommand}"/>
+
+                    </StackPanel>
+
+                    <StackPanel>
+                        <!-- Root View: Visible when no folder is selected -->
+                        <StackPanel IsVisible="{Binding KnowledgeBase.SelectedFolder, Converter={x:Static ObjectConverters.IsNull}}">
+                            <TextBlock
+                                Text="Root Documents"
+                                FontWeight="Bold"
+                                Margin="0,0,0,8"/>
+
+                            <ListBox
+                                ItemsSource="{Binding KnowledgeBase.RootFiles}"
+                                SelectedItem="{Binding KnowledgeBase.SelectedFile, Mode=TwoWay}">
+                                <ListBox.ItemTemplate>
+                                    <StaticResource ResourceKey="FileTemplate"/>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+
+                        <!-- Folder View: Visible when a folder is selected (including Root) -->
+                        <StackPanel IsVisible="{Binding KnowledgeBase.SelectedFolder, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock
+                                Text="Folder Contents"
+                                FontWeight="Bold"
+                                Margin="0,15,0,8"/>
+
+                            <ListBox
+                                ItemsSource="{Binding KnowledgeBase.SelectedFolder.Files}"
+                                SelectedItem="{Binding KnowledgeBase.SelectedFile, Mode=TwoWay}">
+                                <ListBox.ItemTemplate>
+                                    <StaticResource ResourceKey="FileTemplate"/>
+                                </ListBox.ItemTemplate>
+                            </ListBox>                        
+                        </StackPanel>
+
+                    </StackPanel>
+
+                </DockPanel>
+
+            </Border>
+
+            <!-- Editor -->
+
+            <Border
+                Grid.Column="2"
+                Classes="Card"
+                Padding="0"
+                Margin="1,0,0,0"
+                IsVisible="{Binding KnowledgeBase.SelectedFile, Converter={x:Static ObjectConverters.IsNotNull}}">
+
+                <controls:MarkdownEditorView ShowVariablePane="False" DataContext="{Binding EditorViewModel}"/>
+
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</UserControl>

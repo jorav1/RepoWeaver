@@ -1,0 +1,196 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepoWeaver.ViewModels"
+             xmlns:m="using:RepoWeaver.Models"
+             x:Class="RepoWeaver.Views.ProjectSettingsView"
+            x:DataType="vm:ProjectSettingsViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="12,10" Spacing="14">
+
+            <!-- Project Details -->
+            <Border Classes="Card">
+                <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Grid.Column="0" Margin="8,6,0,0" Spacing="8">
+                        <TextBlock Text="Project Details" FontSize="16" FontWeight="SemiBold"/>
+
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Name" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding ProjectSettings.Name}"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Description" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding ProjectSettings.Description}"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="2*, 8*, Auto">
+                            <TextBlock Grid.Column="0" Text="Project Folder" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding ProjectSettings.ProjectFolder}" IsReadOnly="True"/>
+                            <Button Grid.Column="2" Command="{Binding SelectFolderCommand}" Classes="Secondary" Content="..." Width="40" HorizontalAlignment="Stretch" Margin="4,0,0,0"/>
+                        </Grid>
+
+                        <CheckBox Content="Enable Documentation Automation" IsChecked="{Binding ProjectSettings.EnableDocumentation}"/>
+
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Agent Step Retries" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <NumericUpDown Grid.Column="1" Value="{Binding ProjectSettings.RetryCount}" Minimum="0" Maximum="10"/>
+                        </Grid>
+                        <TextBlock Margin="20,0,0,0" FontSize="12" Foreground="Gray" TextWrapping="Wrap"
+                                   Text="How many extra times a one-shot agent step (Planner, Documenter, custom steps) is re-run when the Pi process dies or fails. The Worker's own retry cap is set per step in Workflow Setup and is not affected by this."/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- AI & LLM Configuration -->
+            <Border Classes="Card">
+                <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Grid.Column="0" Margin="8,6,0,0" Spacing="8">
+                        <TextBlock Text="AI &amp; LLM Configuration" FontSize="16" FontWeight="SemiBold"/>
+
+                        <!-- Default Model Name (Always Visible) -->
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Default Pi Model Name" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding ProjectSettings.DefaultModelName}"/>
+                        </Grid>
+                        <TextBlock Margin="20,0,0,0" FontSize="12" Foreground="Gray" TextWrapping="Wrap"
+                                   Text="alias of the model to use when launching Pi session"/>
+
+                        <!-- Conditional Section -->
+                        <StackPanel Spacing="4">    
+                           <CheckBox Content="Enable Image Context" IsChecked="{Binding ProjectSettings.EnableImageContext}" Margin="0,4,0,0"/>
+                           <TextBlock Margin="20,0,0,0" FontSize="12" Foreground="Gray" TextWrapping="Wrap"
+                                      Text="When on, images attached to issues and comments are described by the vision model below and added to the issue context agents see. Requires an OpenAI-compatible endpoint serving a model that accepts image inputs."/>
+                            <Grid ColumnDefinitions="2*, 8*" IsVisible="{Binding ProjectSettings.EnableImageContext}">
+                                <TextBlock Grid.Column="0" Text="Endpoint URL" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox Grid.Column="1" Text="{Binding ProjectSettings.LlmEndPoint}"/>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="2*, 8*" IsVisible="{Binding ProjectSettings.EnableImageContext}">
+                                <TextBlock Grid.Column="0" Text="API Token" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox Grid.Column="1" PasswordChar="*" Text="{Binding ProjectSettings.LlmAuthToken}"/>
+                            </Grid>
+                                <TextBlock IsVisible="{Binding SecretsNeedReentry}" Foreground="Gray" FontSize="12" Margin="20,0,0,0" TextWrapping="Wrap"
+                                       Text="Stored secrets could not be decrypted — this machine's encryption keys are missing. Re-enter the value and save to store it again."/>
+
+                            <Grid ColumnDefinitions="2*, 8*" IsVisible="{Binding ProjectSettings.EnableImageContext}">
+                                <TextBlock Grid.Column="0" Text="Vision Model Name" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox Grid.Column="1" Text="{Binding ProjectSettings.VisionModelName}"/>
+                            </Grid>
+
+                         
+                        </StackPanel>
+                        <!-- Issue Enhancement (always available — no toggle) -->
+                        <TextBlock Text="Issue Enhancement" FontSize="14" FontWeight="Medium" Margin="0,8,0,2" Foreground="Gray"/>
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Enhancement Endpoint URL" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding ProjectSettings.IssueEnhancementEndpoint}"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Enhancement API Token" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" PasswordChar="*" Text="{Binding ProjectSettings.IssueEnhancementAuthToken}"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Enhancement Model Name" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding ProjectSettings.IssueEnhancementModelName}"/>
+                        </Grid>
+                        <TextBlock Margin="20,0,0,0" FontSize="12" Foreground="Gray" TextWrapping="Wrap"
+                                   Text="OpenAI-compatible endpoint used to enhance issue bodies. Leave the URL empty to reuse the vision endpoint above."/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Git & Repository Settings -->
+            <Border Classes="Card">
+                <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Grid.Column="0" Margin="8,6,0,0" Spacing="8">
+
+
+                        <!-- Features -->
+                       
+                        <StackPanel Spacing="4">
+                            <CheckBox Content="Enable Git" IsChecked="{Binding ProjectSettings.EnableGit}"/>
+                            <TextBlock Margin="20,0,0,0" FontSize="12" Foreground="Gray" TextWrapping="Wrap"
+                                       Text="Drives the full git lifecycle for each issue run: creates a feature branch, commits the agent's work, and merges it back to your default branch. When off, agents still run but nothing is branched, committed, or merged."/>
+                        </StackPanel>
+
+             
+
+                         <!-- Branching -->
+                        <TextBlock Text="Branching Configuration" FontSize="14" FontWeight="Medium" Margin="0,8,0,2" Foreground="Gray"/>
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Default Branch" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding ProjectSettings.RepositorySettings.DefaultBranch}"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Branch Prefix" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding ProjectSettings.RepositorySettings.BranchPrefix}"/>
+                        </Grid>
+
+
+                        <Separator Height="4" Background="Transparent"/>
+                        <TextBlock Text="Repository Settings" FontSize="16" FontWeight="SemiBold"/>
+
+                  
+                        <!-- Remote -->
+                        <TextBlock Text="Remote Repository" FontSize="14" FontWeight="Medium" Margin="0,4,0,2" Foreground="Gray"/>
+                        <TextBlock Margin="0,4,0,0" FontSize="12" Foreground="Gray" TextWrapping="Wrap"
+                                   Text="Saved for future use — remote git (clone, push, fetch) is not implemented yet."/>
+                        <StackPanel Spacing="4" Margin="0,8,0,0">
+                            <CheckBox Content="Active" IsChecked="{Binding ProjectSettings.RepositorySettings.Enabled}"/>
+                            <TextBlock Margin="20,0,0,0" FontSize="12" Foreground="Gray" TextWrapping="Wrap"
+                                       Text="Marks whether this repository configuration is active. When off, RepoWeaver skips posting comments back to issues instead of reporting an error."/>
+                        </StackPanel>
+                        
+                         <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Repository URL" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding ProjectSettings.RepositorySettings.RepositoryUrl}"/>
+                        </Grid>                        
+
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Repo Name" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding ProjectSettings.RepositorySettings.RepositoryName}"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Repo Owner" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding ProjectSettings.RepositorySettings.Owner}"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="2*, 8*">
+                            <TextBlock Grid.Column="0" Text="Username" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding ProjectSettings.RepositorySettings.Username}"/>
+                        </Grid>
+
+                         <!-- Authentication -->
+                        <StackPanel Spacing="4">
+                             <TextBlock Text="Authentication" FontSize="12" FontWeight="Medium" Foreground="Gray" Margin="0,8,0,0"/>
+                             <Grid ColumnDefinitions="2*, 8*">
+                                <TextBlock Grid.Column="0" Text="Password / Token" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox Grid.Column="1" PasswordChar="*" Text="{Binding ProjectSettings.RepositorySettings.AccessToken}"/>
+                             </Grid>
+
+                             <StackPanel Orientation="Horizontal" Spacing="20">
+                                 <CheckBox Content="Use SSH Key" IsChecked="{Binding ProjectSettings.RepositorySettings.UseSsh}"/>
+                                 <TextBox Width="150" PlaceholderText="SSH Private Key Path" Text="{Binding ProjectSettings.RepositorySettings.SshKeyPath}" 
+                                          IsVisible="{Binding ProjectSettings.RepositorySettings.UseSsh}"/>
+                             </StackPanel>
+                        </StackPanel>
+
+                         <!-- Automation -->
+                        <Separator Height="4" Background="Transparent"/>
+                        <TextBlock Text="Automation &amp; Sync" FontSize="14" FontWeight="Medium" Margin="0,8,0,2" Foreground="Gray"/>
+                        <StackPanel Orientation="Horizontal" Spacing="20">
+                            <CheckBox Content="Auto Fetch" IsChecked="{Binding ProjectSettings.RepositorySettings.AutoFetch}"/>
+                            <CheckBox Content="Auto Push" IsChecked="{Binding ProjectSettings.RepositorySettings.AutoPush}"/>
+                            <CheckBox Content="Auto Pull Request" IsChecked="{Binding ProjectSettings.RepositorySettings.AutoPullRequest}"/>
+                        </StackPanel>
+
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

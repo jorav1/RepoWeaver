@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RepoWeaver.ViewModels"
+        x:Class="RepoWeaver.Views.CreateStepDialog"
+        x:DataType="vm:CreateStepDialogViewModel"
+        Title="Add Step"
+        Width="480" Height="430"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource SecondaryBrush}">
+
+    <Grid Margin="25,10,25,25" RowDefinitions="Auto Auto * Auto Auto">
+
+        <TextBlock Grid.Row="0" Text="Add a step to the selected workflow." FontSize="15"/>
+
+        <StackPanel Spacing="6" Orientation="Vertical" VerticalAlignment="Top" Grid.Row="1" Margin="0,20,0,10">
+            <Label Content="Step Name:"/>
+            <TextBox Text="{Binding Name}"/>
+        </StackPanel>
+
+        <Grid Grid.Row="2" RowDefinitions="Auto *" Margin="0,0,0,35">
+            <Label Content="Description:"/>
+            <TextBox Grid.Row="1" Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        </Grid>
+
+        <TextBlock Grid.Row="3" Foreground="#595B65" Margin="0,0,0,10" TextWrapping="Wrap">
+            <Run><Run.Text>{Binding OutputVariableLabel}</Run.Text></Run>
+        </TextBlock>
+
+        <Button Grid.Row="4" HorizontalAlignment="Right" Padding="8,4,8,4" Margin="0,5,0,20" Content="Save" IsDefault="True" Command="{Binding SaveCommand}"/>
+
+    </Grid>
+</Window>

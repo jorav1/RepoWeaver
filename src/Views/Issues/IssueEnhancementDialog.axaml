@@ -1,0 +1,71 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RepoWeaver.ViewModels"
+        x:Class="RepoWeaver.Views.IssueEnhancementDialog"
+        x:DataType="vm:IssueEnhancementDialogViewModel"
+        Title="Enhance Issue Description"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BackgroundSecondaryBrush}">
+
+    <Grid Margin="16" RowDefinitions="Auto, *, Auto" ColumnSpacing="8">
+        <!-- Header row: title left, Cancel in the upper-right corner (close w/o saving). -->
+        <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
+            <TextBlock Text="Enhance Issue Description" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
+            <Button Grid.Column="1" Content="Cancel" Classes="Secondary" Command="{Binding CancelCommand}" HorizontalAlignment="Right"/>
+        </Grid>
+
+        <!-- 3 columns: original | Enhance button (~20%) | AI-enhanced. Fills the dialog height (Auto rows keep it at ~75%). -->
+        <Grid Grid.Row="1">
+            <!-- 5*/1*/5* = exactly 40/20/40: Avalonia GridLength has no percent, star ratios are the exact fit. -->
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5*"/>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="5*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Grid instead of StackPanel so the editor row is star-sized; long text can't stretch this cell. -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Original" Foreground="{StaticResource TextSecondaryBrush}"/>
+                <!-- ScrollViewer clamps the editable area to its cell: wraps, then scrolls when longer. -->
+                <ScrollViewer Grid.Row="1" Margin="0,4,0,0">
+                    <TextBox Text="{Binding OriginalText}" AcceptsReturn="True" TextWrapping="Wrap"/>
+                </ScrollViewer>
+            </Grid>
+
+            <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+                <Button Content="Enhance" Command="{Binding EnhanceCommand}" IsEnabled="{Binding CanEnhance}"/>
+                <!-- Status line: shows "Enhancing..." while the call is in flight, or the error message. -->
+                <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"/>
+            </StackPanel>
+
+            <!-- Same Grid + ScrollViewer shape as the left column: fixed cell, scrollable content. -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="AI-Enhanced" Foreground="{StaticResource TextSecondaryBrush}"/>
+                <ScrollViewer Grid.Row="1" Margin="0,4,0,0">
+                    <TextBox Text="{Binding EnhancedText}" AcceptsReturn="True" TextWrapping="Wrap"/>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- Selection row: one "Use this" per description; saving closes the dialog. -->
+        <Grid Grid.Row="2">
+            <!-- Same 5*/1*/5* ratio so each button sits under its column. -->
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5*"/>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="5*"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" Content="Use this" Command="{Binding UseOriginalCommand}"/>
+            <Button Grid.Column="2" Content="Use this" Classes="Secondary" Command="{Binding UseEnhancedCommand}" HorizontalAlignment="Stretch"/>
+        </Grid>
+    </Grid>
+</Window>

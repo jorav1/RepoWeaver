@@ -1,0 +1,346 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:avaloniaEdit="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+    xmlns:vm="using:RepoWeaver.ViewModels"
+    xmlns:model="using:RepoWeaver.Models"
+    xmlns:controls="using:RepoWeaver.Views.Controls"
+    x:Class="RepoWeaver.Views.Controls.MarkdownEditorView"
+    x:DataType="vm:MarkdownEditorViewModel"
+
+    mc:Ignorable="d"
+    d:DesignWidth="1200"
+    d:DesignHeight="700">
+
+    <!-- ========================================================= -->
+    <!-- Root -->
+    <!-- ========================================================= -->
+
+    <Grid>
+     
+        <!-- ========================================================= -->
+        <!-- Main Layout -->
+        <!-- ========================================================= -->
+
+        <Grid RowDefinitions="Auto,*,Auto">
+
+            <!-- ===================================================== -->
+            <!-- Toolbar -->
+            <!-- ===================================================== -->
+
+            <Border
+                Grid.Row="0"
+                BorderBrush="{StaticResource SilverBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="8">
+
+                <DockPanel>
+
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="8">
+
+                        <Button
+                            Content="💾 Save"
+                            Command="{Binding SaveCommand}"
+                            IsEnabled="{Binding IsDirty}" />
+
+                    </StackPanel>
+
+                    <TextBlock
+                        DockPanel.Dock="Right"
+                        VerticalAlignment="Center"
+                        FontWeight="SemiBold"
+                        Text="{Binding FileName}"
+                        TextTrimming="CharacterEllipsis"
+                        ToolTip.Tip="{Binding FileName}" />
+
+                </DockPanel>
+
+            </Border>
+
+            <!-- ===================================================== -->
+            <!-- Editor + Variables -->
+            <!-- ===================================================== -->
+
+            <Grid
+                Grid.Row="1"
+                ColumnDefinitions="*, Auto">
+
+                <!-- ======================== -->
+                <!-- Markdown editor -->
+                <!-- ======================== -->
+
+                <avaloniaEdit:TextEditor
+                    x:Name="Editor"
+                    Grid.Column="0"
+                     FontFamily="Cascadia Code,Consolas,Menlo,Monospace"
+                    FontSize="14"
+                    ShowLineNumbers="True"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                     Background="{StaticResource BackgroundSecondaryBrush}"
+                    Foreground="{StaticResource TextBrush}" 
+                     LineNumbersMargin="10,0,20,0"
+                     HorizontalScrollBarVisibility="Auto"
+                    VerticalScrollBarVisibility="Visible"
+                    />
+
+                <!-- ======================== -->
+                <!-- Variables -->
+                <!-- ======================== -->
+
+                <Grid Grid.Column="1" ColumnDefinitions="Auto, Auto" 
+                      IsVisible="{Binding ShowVariablePane, RelativeSource={RelativeSource AncestorType=controls:MarkdownEditorView}}">
+
+                    <!-- Collapse/Expand Handle -->
+                    <Button
+                        Grid.Column="0"
+                        Width="30" Classes="Secondary"
+                        Command="{Binding ToggleVariablesCommand}"
+                        VerticalAlignment="Stretch"
+                        Background="{StaticResource BackgroundTertiaryBrush}"
+                        BorderBrush="{StaticResource SilverBrush}"
+                        BorderThickness="0,0,1,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&lt;" IsVisible="{Binding !IsVariablesPaneExpanded}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBlock Text="&gt;" IsVisible="{Binding IsVariablesPaneExpanded}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/>
+                        </StackPanel>                    
+                    </Button>
+
+                    <Border
+                        Grid.Column="1"
+                        Width="{Binding VariablesPaneWidth}"
+                        BorderBrush="{StaticResource SilverBrush}"
+                        BorderThickness="1,0,0,0"
+                        Background="{StaticResource BackgroundTertiaryBrush}">
+
+                        <Grid
+                            Margin="10"
+                            RowDefinitions="Auto,Auto,*,Auto">
+
+                            <!-- Header -->
+
+                            <TextBlock
+                                Grid.Row="0"
+                                Text="Variables"
+                                FontWeight="Bold"
+                                FontSize="16"
+                                IsVisible="{Binding $parent[UserControl].DataContext.IsVariablesPaneExpanded}"/>
+
+                            <!-- Search -->
+
+                            <TextBox
+                                x:Name="SearchBox"
+                                Grid.Row="1"
+                                Margin="0,10,0,10"
+                                PlaceholderText="Search..."
+                                Text="{Binding SearchText}"
+                                IsVisible="{Binding $parent[UserControl].DataContext.IsVariablesPaneExpanded}" />
+
+                            <!-- Variable list -->
+
+                            <ScrollViewer Grid.Row="2">
+
+                                <ItemsControl ItemsSource="{Binding Variables}">
+
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="model:PromptVariableDefinitionModel">
+                                            <Border
+                                                Margin="0,0,0,10"
+                                                Padding="8"
+                                                BorderBrush="{StaticResource SilverBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Background="{StaticResource BackgroundTertiaryBrush}">
+
+                                                    <StackPanel>
+
+                                                        <TextBlock
+                                                            Text="{Binding Name}"
+                                                            FontWeight="Bold"
+                                                            TextWrapping="Wrap"/>
+
+                                                        <TextBlock
+                                                            Margin="0,3,0,8"
+                                                            Text="{Binding Description}"
+                                                            Foreground="{StaticResource TextSecondaryBrush}"
+                                                            FontSize="11"
+                                                            TextWrapping="Wrap"
+                                                            IsVisible="{Binding $parent[UserControl].DataContext.IsVariablesPaneExpanded}"/>
+
+                                                        <StackPanel
+                                                                Orientation="Vertical"
+                                                                HorizontalAlignment="Stretch"
+                                                                Spacing="4">
+
+                                                            <Button
+                                                                Content="Insert"
+                                                                Command="{Binding $parent[UserControl].DataContext.InsertVariableCommand}"
+                                                                CommandParameter="{Binding}" />
+
+                                                            <StackPanel
+                                                                Orientation="Horizontal"
+                                                                HorizontalAlignment="Right"
+                                                                Spacing="6"
+                                                                IsVisible="{Binding $parent[UserControl].DataContext.IsVariablesPaneExpanded}">
+                                                                <Button
+                                                                    Classes="Secondary" Content="Edit"
+                                                                    Command="{Binding $parent[UserControl].DataContext.EditVariableCommand}"
+                                                                    CommandParameter="{Binding}" />
+
+                                                                <Button
+                                                                    Classes="Danger" Content="Delete"
+                                                                    Command="{Binding $parent[UserControl].DataContext.DeleteVariableCommand}"
+                                                                    CommandParameter="{Binding}" />
+
+                                                            </StackPanel>
+
+                                                        </StackPanel>
+
+                                                    </StackPanel>
+
+                                                </Border>
+
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+
+                                    </ItemsControl>
+
+                            </ScrollViewer>
+
+                            <!-- Add variable -->
+
+                            <Button
+                                Grid.Row="3"
+                                Margin="0,10,0,0"
+                                Content="+ Add Variable"
+                                Command="{Binding AddVariableCommand}"
+                                IsVisible="{Binding $parent[UserControl].DataContext.IsVariablesPaneExpanded}" />
+
+                        </Grid>
+
+                    </Border>
+
+                </Grid>
+
+            </Grid>
+
+            <!-- ===================================================== -->
+            <!-- Status bar -->
+            <!-- ===================================================== -->
+
+            <Border
+                Grid.Row="2"
+                BorderBrush="{StaticResource SilverBrush}"
+                BorderThickness="0,1,0,0"
+                Background="{StaticResource BackgroundTertiaryBrush}"
+                Padding="6">
+
+                <DockPanel>
+
+                    <TextBlock
+                        Text="{Binding FileName}"
+                        TextTrimming="CharacterEllipsis"
+                        ToolTip.Tip="{Binding FileName}"
+                        FontWeight="SemiBold"/>
+
+                    <StackPanel
+                        DockPanel.Dock="Right"
+                        Orientation="Horizontal"
+                        Spacing="20">
+
+                        <TextBlock Text="Markdown"/>
+
+                        <TextBlock Text="UTF-8"/>
+
+                        <TextBlock
+                            Text="Modified"
+                            Foreground="{StaticResource WarningBrush}"
+                            IsVisible="{Binding IsDirty}"/>
+
+                        <TextBlock
+                            Text="Saved"
+                            IsVisible="{Binding !IsDirty}"/>
+
+                    </StackPanel>                
+
+                </DockPanel>
+
+            </Border>
+
+        </Grid>
+
+        <!-- ========================================================= -->
+        <!-- Modal Overlay -->
+        <!-- ========================================================= -->
+
+        <Border
+            Background="{StaticResource OverlayBrush}"
+
+            IsVisible="{Binding IsVariablePopupOpen}"
+            ZIndex="100">
+
+            <Border
+                Width="420"
+                Padding="20"
+                CornerRadius="8"
+                Background="{StaticResource BackgroundTertiaryBrush}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+
+                <StackPanel Spacing="15">
+
+                    <TextBlock
+                        FontSize="18"
+                        FontWeight="Bold"
+                        Text="{Binding VariableDialogTitle}" />
+
+                    <StackPanel>
+
+                        <TextBlock Text="Name"/>
+
+                        <TextBox
+                            Margin="0,4,0,0"
+                            Text="{Binding EditingVariable.Name}" />
+
+                    </StackPanel>
+
+                    <StackPanel>
+                        <TextBlock Text="Description"/>
+                        <TextBox
+                            Margin="0,4,0,0"
+                            Text="{Binding EditingVariable.Description}" />
+                    </StackPanel>
+
+                    <StackPanel>
+                        <TextBlock Text="Default Value"/>
+                        <TextBox
+                            Margin="0,4,0,0"
+                            Text="{Binding EditingVariable.DefaultValue}" />
+                    </StackPanel>
+
+                    <StackPanel
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Spacing="8">
+
+                        <Button
+                            Classes="Secondary" Content="Cancel"
+                            Command="{Binding CloseVariablePopupCommand}" />
+
+                        <Button
+                            Content="Save"
+                            Command="{Binding SaveVariableCommand}" />
+
+                    </StackPanel>                </StackPanel>
+
+            </Border>
+
+        </Border>
+
+    </Grid>
+
+</UserControl>

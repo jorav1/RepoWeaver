@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepoWeaver.ViewModels"
+             x:Class="RepoWeaver.Views.DoomLoopDetectorSettingsView"
+             x:DataType="vm:DoomLoopDetectorSettingsViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="16,14" Spacing="18">
+
+            <!-- General -->
+            <Border Classes="Card">
+                <StackPanel Margin="14,12,0,0" Spacing="12">
+                    <TextBlock Text="Doom-Loop Protection" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock TextWrapping="Wrap" Opacity="0.75"
+                               Text="Detects a Pi agent stuck in a repetitive loop (same tool calls, same errors, no progress) and automatically aborts the current turn to send a recovery prompt — without losing the session."/>
+
+                    <CheckBox Content="Enabled" IsChecked="{Binding DoomLoopSettings.Enabled}"/>
+                    <TextBlock TextWrapping="Wrap" Foreground="Gray" FontSize="12" Margin="20,0,0,0"
+                               Text="Master switch. When disabled, detection is completely off and the agent runs unmonitored."/>
+
+                    <Grid ColumnDefinitions="2*, 8*">
+                        <TextBlock Grid.Column="0" Text="Maximum Automatic Interventions" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" Text="{Binding DoomLoopSettings.MaximumAutomaticInterventions}"/>
+                    </Grid>
+                    <TextBlock TextWrapping="Wrap" Foreground="Gray" FontSize="12" Margin="20,0,0,0"
+                               Text="How many times the system may abort a looping turn and send an automatic recovery prompt before giving up. When the budget is exhausted, the workflow attempt fails with stop reason doom-loop-exhausted."/>
+
+                    <Grid ColumnDefinitions="2*, 8*">
+                        <TextBlock Grid.Column="0" Text="Maximum Threshold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" Text="{Binding DoomLoopSettings.MaximumThreshold}"/>
+                    </Grid>
+                    <TextBlock TextWrapping="Wrap" Foreground="Gray" FontSize="12" Margin="20,0,0,0"
+                               Text="The doom-loop score (0–95) at which the system automatically aborts the current turn and tries to auto-correct it. Higher = more tolerant, lower = intervenes earlier."/>
+                </StackPanel>
+            </Border>
+
+            <!-- Penalties -->
+            <Border Classes="Card">
+                <StackPanel Margin="14,12,0,0" Spacing="12">
+                    <TextBlock Text="Detection Penalties" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock TextWrapping="Wrap" Opacity="0.75"
+                               Text="Each time a repetition signal is detected, its penalty is added to the doom-loop score. When the score reaches the Maximum Threshold above, the turn is aborted and auto-correction starts. Bigger penalties = faster intervention."/>
+
+                    <Grid ColumnDefinitions="2*, 8*">
+                        <TextBlock Grid.Column="0" Text="Tool Repeat Penalty" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" Text="{Binding DoomLoopSettings.ToolRepeatPenalty}"/>
+                    </Grid>
+                    <TextBlock TextWrapping="Wrap" Foreground="Gray" FontSize="12" Margin="20,0,0,0"
+                               Text="Added per detection of the same tool being called repeatedly with effectively identical arguments (e.g. read_file(&quot;Foo.cs&quot;) over and over)."/>
+
+                    <Grid ColumnDefinitions="2*, 8*">
+                        <TextBlock Grid.Column="0" Text="Error Repeat Penalty" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" Text="{Binding DoomLoopSettings.ErrorRepeatPenalty}"/>
+                    </Grid>
+                    <TextBlock TextWrapping="Wrap" Foreground="Gray" FontSize="12" Margin="20,0,0,0"
+                               Text="Added per detection of the same error occurring repeatedly (e.g. the identical build failure CS0246 failing again and again)."/>
+
+                    <Grid ColumnDefinitions="2*, 8*">
+                        <TextBlock Grid.Column="0" Text="Cycle Penalty" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" Text="{Binding DoomLoopSettings.CyclePenalty}"/>
+                    </Grid>
+                    <TextBlock TextWrapping="Wrap" Foreground="Gray" FontSize="12" Margin="20,0,0,0"
+                               Text="Added per detection of a repeated sequence of different tool calls (e.g. read_file → edit_file → build looping), where no single call looks suspicious on its own."/>
+
+                    <Grid ColumnDefinitions="2*, 8*">
+                        <TextBlock Grid.Column="0" Text="Similarity Penalty" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" Text="{Binding DoomLoopSettings.SimilarityPenalty}"/>
+                    </Grid>
+                    <TextBlock TextWrapping="Wrap" Foreground="Gray" FontSize="12" Margin="20,0,0,0"
+                               Text="Added per detection of the agent producing very similar reasoning/assistant text without new content. Supporting evidence only — it never triggers intervention by itself."/>
+
+                    <Grid ColumnDefinitions="2*, 8*">
+                        <TextBlock Grid.Column="0" Text="No-Progress Penalty" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" Text="{Binding DoomLoopSettings.NoProgressPenalty}"/>
+                    </Grid>
+                    <TextBlock TextWrapping="Wrap" Foreground="Gray" FontSize="12" Margin="20,0,0,0"
+                               Text="Added per detection of many actions inside a short time window without meaningful progress (e.g. repeated failed builds or inspection without changes)."/>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

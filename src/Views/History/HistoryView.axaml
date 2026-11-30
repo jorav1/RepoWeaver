@@ -1,0 +1,277 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepoWeaver.ViewModels"
+             xmlns:models="using:RepoWeaver.Models"
+             x:Class="RepoWeaver.Views.HistoryView"
+             x:DataType="vm:HistoryViewModel">
+
+    <Grid Margin="12"
+          ColumnDefinitions="300,8,*"
+          RowDefinitions="Auto,*">
+
+        <!-- Toolbar -->
+        <Grid Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
+            <TextBlock Text="Workflow History"
+                       FontSize="20"
+                       FontWeight="Bold"/>
+            <Button Content="Refresh"
+                    Classes="Secondary"
+                    HorizontalAlignment="Right"
+                    Command="{Binding RefreshCommand}"/>
+        </Grid>
+
+        <!-- Workflow Runs -->
+        <Border Grid.Row="1"
+                Grid.Column="0"
+                Classes="Card"
+                Padding="8">
+
+            <Grid>
+
+                <TextBlock Text="No workflow runs yet."
+                           IsVisible="{Binding ShowNoRunsHint}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Top"
+                           Margin="0,24,0,0"
+                           Opacity="0.6"/>
+
+                <ListBox ItemsSource="{Binding HistoryRuns}"
+                         SelectedItem="{Binding SelectedRun}">
+
+                    <ListBox.ItemTemplate>
+
+                        <DataTemplate x:DataType="models:WorkflowRunModel">
+
+                            <Border Padding="8,6"
+                                    Margin="0,2"
+                                    CornerRadius="4">
+
+                                <StackPanel Spacing="3">
+
+                                    <!-- Status icon + issue title -->
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <TextBlock Grid.Column="0"
+                                                  Text="{Binding StatusIcon}"
+                                                  Foreground="{Binding StatusColor}"
+                                                  FontWeight="Bold"/>
+                                        <TextBlock Grid.Column="1"
+                                                  Margin="6,0,0,0"
+                                                  Text="{Binding IssueTitle}"
+                                                  FontWeight="SemiBold"
+                                                  TextWrapping="Wrap"/>
+                                    </Grid>
+
+                                    <!-- Issue ref + branch -->
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding IssueRef}"
+                                                   FontSize="11"
+                                                   Opacity="0.7"/>
+                                        <TextBlock Text="{Binding Branch}"
+                                                   FontSize="11"
+                                                   Opacity="0.7"
+                                                   FontFamily="Consolas"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+
+                                    <!-- Started + duration -->
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0"
+                                                  Text="{Binding StartedText}"
+                                                  FontSize="11"
+                                                  Opacity="0.6"/>
+                                        <TextBlock Grid.Column="1"
+                                                  Text="{Binding DurationText}"
+                                                  FontSize="11"
+                                                  Opacity="0.6"/>
+                                    </Grid>
+
+                                </StackPanel>
+
+                            </Border>
+
+                        </DataTemplate>
+
+                    </ListBox.ItemTemplate>
+
+                </ListBox>
+
+            </Grid>
+
+        </Border>
+
+        <!-- Run summary + step timeline -->
+        <Grid Grid.Row="1"
+              Grid.Column="2"
+              RowDefinitions="Auto,*">
+
+            <!-- Run Summary -->
+            <Border Grid.Row="0"
+                    Classes="Card"
+                    Padding="10,8"
+                    Margin="0,0,0,8"
+                    IsVisible="{Binding HasSelectedRun}">
+
+                <StackPanel Spacing="6">
+
+                    <!-- Status icon + issue title -->
+                    <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock Grid.Column="0"
+                                    Text="{Binding SelectedRun.StatusIcon}"
+                                    Foreground="{Binding SelectedRun.StatusColor}"
+                                    FontWeight="Bold"/>
+                        <TextBlock Grid.Column="1"
+                                    Margin="8,0,0,0"
+                                    Text="{Binding SelectedRun.IssueTitle}"
+                                    FontSize="14"
+                                    FontWeight="SemiBold"
+                                    TextWrapping="Wrap"/>
+                    </Grid>
+
+                    <!-- Meta -->
+                    <Grid ColumnDefinitions="90,*,90,*"
+                          RowDefinitions="Auto,Auto,Auto">
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Status:" Opacity="0.7"/>
+                        <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{Binding SelectedRun.StatusIcon}"
+                                        Foreground="{Binding SelectedRun.StatusColor}"/>
+                            <TextBlock Text="{Binding SelectedRun.Status}"
+                                        Foreground="{Binding SelectedRun.StatusColor}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Issue:" Opacity="0.7"/>
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding SelectedRun.IssueRef}"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Branch:" Opacity="0.7"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedRun.Branch}" FontFamily="Consolas" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Started:" Opacity="0.7"/>
+                        <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding SelectedRun.StartedText}"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Finished:" Opacity="0.7"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedRun.FinishedText}"/>
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="Duration:" Opacity="0.7"/>
+                        <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding SelectedRun.DurationText}"/>
+
+                    </Grid>
+
+                    <!-- Final commit -->
+                    <Grid ColumnDefinitions="90,*">
+                        <TextBlock Grid.Column="0" Text="Final Commit:" Opacity="0.7"/>
+                        <TextBlock Grid.Column="1" Text="{Binding SelectedRun.FinalCommitSha}" FontFamily="Consolas" TextWrapping="Wrap"/>
+                    </Grid>
+
+                    <!-- Summary -->
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Summary" FontWeight="SemiBold" Opacity="0.8"/>
+                        <TextBlock Text="{Binding SelectedRun.Summary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+
+                </StackPanel>
+
+            </Border>
+
+            <!-- Step Timeline -->
+            <Border Grid.Row="1"
+                    Classes="Card"
+                    Padding="8">
+
+                <Grid>
+
+                    <TextBlock Text="Select a workflow run to see its steps."
+                               IsVisible="{Binding ShowSelectRunHint}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Top"
+                               Margin="0,24,0,0"
+                               Opacity="0.6"/>
+
+                    <TextBlock Text="No steps recorded for this run."
+                               IsVisible="{Binding ShowNoStepsHint}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Top"
+                               Margin="0,24,0,0"
+                               Opacity="0.6"/>
+
+                    <ListBox ItemsSource="{Binding SelectedRun.Events}"
+                             SelectedItem="{Binding SelectedEvent}">
+
+                        <ListBox.ItemTemplate>
+
+                            <DataTemplate x:DataType="models:WorkflowEventModel">
+
+                                <Expander Margin="0,2">
+
+                                    <Expander.Header>
+
+                                        <Grid ColumnDefinitions="Auto,140,*,80">
+
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding StatusIcon}"
+                                                       Foreground="{Binding StatusColor}"
+                                                       Margin="0,0,6,0"/>
+
+                                            <Border Grid.Column="1"
+                                                    Background="{StaticResource BackgroundTertiaryBrush}"
+                                                    CornerRadius="4"
+                                                    Padding="6,2"
+                                                    Margin="0,0,8,0">
+                                                <TextBlock Text="{Binding StageLabel}" FontSize="11" TextWrapping="Wrap"/>
+                                            </Border>
+
+                                            <TextBlock Grid.Column="2"
+                                                      Text="{Binding Title}"
+                                                      FontWeight="SemiBold"
+                                                      TextWrapping="Wrap"/>
+
+                                            <TextBlock Grid.Column="3"
+                                                      Text="{Binding RelativeTime}"
+                                                      FontSize="11"
+                                                      Opacity="0.6"
+                                                      HorizontalAlignment="Right"/>
+
+                                        </Grid>
+
+                                    </Expander.Header>
+
+                                    <StackPanel Margin="8" Spacing="6">
+
+                                        <!-- Type + absolute timestamp -->
+                                        <StackPanel Orientation="Horizontal" Spacing="12">
+                                            <TextBlock Text="{Binding Type, StringFormat='Type: {0}'}" Opacity="0.7"/>
+                                            <TextBlock Text="{Binding TimestampText}" Opacity="0.7"/>
+                                        </StackPanel>
+
+                                        <!-- Description (hidden when it repeats the title) -->
+                                        <TextBlock Text="{Binding BodyText}" TextWrapping="Wrap"/>
+
+                                        <!-- Step output / payload -->
+                                        <StackPanel IsVisible="{Binding HasPayload}">
+                                            <TextBlock Text="Output" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                            <Border Background="{StaticResource BackgroundTertiaryBrush}" CornerRadius="4" Padding="8">
+                                                <ScrollViewer MaxHeight="320">
+                                                    <TextBox IsReadOnly="True"
+                                                            AcceptsReturn="True"
+                                                            Text="{Binding PayloadText}"
+                                                            FontFamily="Consolas"
+                                                            TextWrapping="Wrap"/>
+                                                </ScrollViewer>
+                                            </Border>
+                                        </StackPanel>
+
+                                    </StackPanel>
+
+                                </Expander>
+
+                            </DataTemplate>
+
+                        </ListBox.ItemTemplate>
+
+                    </ListBox>
+
+                </Grid>
+
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</UserControl>

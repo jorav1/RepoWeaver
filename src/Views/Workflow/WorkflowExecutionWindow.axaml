@@ -1,0 +1,112 @@
+<Window xmlns="https://github.com/avaloniaui"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         xmlns:vm="using:RepoWeaver.ViewModels"
+         x:Class="RepoWeaver.Views.WorkflowExecutionWindow"
+         x:DataType="vm:WorkflowExecutionViewModel"
+         Title="Workflow Execution"
+         Width="800"
+         Height="700"
+         CanResize="True">
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *">
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="12,10,12,5">
+            <StackPanel>
+                <TextBlock Text="Workflow Execution" FontWeight="Bold" FontSize="18"/>
+                <TextBlock Text="{Binding TimeElapsed}" FontSize="12" Foreground="Gray"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Control row: state-driven commands (enabled flags bound from session state) -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="12,0,12,5">
+            <Button Content="Start" Command="{Binding StartCommand}" IsEnabled="{Binding CanStart}"/>
+            <Button Content="Cancel" Classes="Secondary" Command="{Binding CancelCommand}" IsEnabled="{Binding CanCancel}"/>
+            <Button Content="Retry" Classes="Secondary" Command="{Binding RetryCommand}" IsEnabled="{Binding CanRetry}"/>
+            <!-- Steer: inject a message into this window's live worker turn (delivered after its current tool calls). -->
+            <TextBox Text="{Binding SteeringText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     MinWidth="140" Margin="8,0,0,0" VerticalAlignment="Center"/>
+            <Button Content="Steer" Classes="Secondary" Command="{Binding SteerCommand}" IsEnabled="{Binding CanSteer}"/>
+        </StackPanel>
+
+        <!-- Workflow Status Panel -->
+        <Border Grid.Row="2" Classes="Card" Padding="10,8" Margin="12">
+            <StackPanel Spacing="5">
+                <TextBlock Text="Workflow Status" FontWeight="Bold" FontSize="14"/>
+
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Project:" Grid.Column="0"/>
+                    <TextBlock Text="{Binding ProjectName}" Grid.Column="1" Margin="10,0,0,0"/>
+                </Grid>
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Workflow:" Grid.Column="0"/>
+                    <TextBlock Text="{Binding WorkflowName}" Grid.Column="1" Margin="10,0,0,0"/>
+                </Grid>
+                <Grid ColumnDefinitions="Auto, *">
+                    <TextBlock Text="Current Issue:" Grid.Column="0"/>
+                    <TextBlock Text="{Binding CurrentIssueTitle}" Grid.Column="1" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CurrentIssueTitle}"/>
+                </Grid>
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Current Stage:" Grid.Column="0"/>
+                    <TextBlock Text="{Binding CurrentStage}" Grid.Column="1" Margin="10,0,0,0"/>
+                </Grid>
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Retry Count:" Grid.Column="0"/>
+                    <TextBlock Text="{Binding RetryCount}" Grid.Column="1" Margin="10,0,0,0"/>
+                </Grid>
+                <Grid ColumnDefinitions="Auto, *">
+                    <TextBlock Text="Current Branch:" Grid.Column="0"/>
+                    <TextBlock Text="{Binding CurrentBranch}" Grid.Column="1" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CurrentBranch}"/>
+                </Grid>
+               <!-- <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Last Message:" Grid.Column="0"/>
+                    <TextBlock Text="{Binding LastMessage}" Grid.Column="1" Margin="10,0,0,0"/>
+                </Grid>-->
+
+                <!-- Per-send token totals: one UsageReported event per completed send, summed live as they arrive. -->
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Input Tokens:" Grid.Column="0"/>
+                    <TextBlock Text="{Binding InputTokens, StringFormat=N0}" Grid.Column="1" Margin="10,0,0,0"/>
+                </Grid>
+
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="Output Tokens:" Grid.Column="0"/>
+                    <TextBlock Text="{Binding OutputTokens, StringFormat=N0}" Grid.Column="1" Margin="10,0,0,0"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Activity: Logs tab + live RPC stream tab (thinking / tool frames as they arrive) -->
+        <Border Grid.Row="3" Classes="Card" Padding="10,8" Margin="12">
+            <TabControl>
+                <TabItem Header="Logs">
+                    <ListBox ItemsSource="{Binding Logs}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </TabItem>
+
+                <TabItem Header="RPC Stream">
+                    <!-- DockPanel: autoscroll checkbox pinned top; the stream fills the rest. -->
+                    <DockPanel LastChildFill="True">
+                        <CheckBox DockPanel.Dock="Top" Content="Auto-scroll to latest" IsChecked="{Binding EnableAutoScroll}" Margin="2,4,2,0"/>
+
+                        <!-- Horizontal scroll disabled so long lines wrap instead of overflowing the window; vertical only. -->
+                        <ScrollViewer x:Name="StreamScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Stream.Entries}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <!-- Display folds header + body; an empty header just drops its line (headerless answer block). -->
+                                        <TextBlock Text="{Binding Display}" TextWrapping="Wrap" Margin="2,5"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
+        </Border>
+    </Grid>
+</Window>

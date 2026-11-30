@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RepoWeaver.ViewModels"
+        x:Class="RepoWeaver.Views.CreateWorkflowDialog"
+        x:DataType="vm:CreateWorkflowDialogViewModel"
+        Title="New Workflow Definition"
+        Width="440" Height="380"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource SecondaryBrush}">
+
+    <Grid Margin="25,10,25,25" RowDefinitions="Auto Auto * Auto">
+
+        <TextBlock Grid.Row="0" Text="Create a new workflow definition for this project." FontSize="15"/>
+
+        <StackPanel Spacing="6" Orientation="Vertical" VerticalAlignment="Top" Grid.Row="1" Margin="0,20,0,10">
+            <Label Content="Workflow Name:"/>
+            <TextBox Text="{Binding Name}"/>
+        </StackPanel>
+
+        <Grid Grid.Row="2" RowDefinitions="Auto *" Margin="0,0,0,35">
+            <Label Content="Description:"/>
+            <TextBox Grid.Row="1" Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        </Grid>
+
+        <Button Grid.Row="3" HorizontalAlignment="Right" Padding="8,4,8,4" Margin="0,15,0,20" Content="Save" IsDefault="True" Command="{Binding SaveCommand}"/>
+
+    </Grid>
+</Window>

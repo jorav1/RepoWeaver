@@ -1,0 +1,150 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:RepoWeaver.ViewModels;assembly=RepoWeaver"
+             xmlns:model="clr-namespace:RepoWeaver.Models;assembly=RepoWeaver"
+             x:Class="RepoWeaver.Views.WorkflowSetupView"
+             x:DataType="vm:WorkflowSetupViewModel">
+
+    <!-- Shared row template for both step lists -->
+    <UserControl.Resources>
+        <DataTemplate x:Key="StepItemTemplate" DataType="{x:Type model:WorkflowStepDefinitionModel}">
+            <StackPanel Spacing="2">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="{Binding Order}" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding Description}" FontSize="12" Foreground="Gray" MaxLines="1" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="Auto, *, Auto" Margin="10">
+        <!-- Top Bar: Workflow Definition Selector -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+            <TextBlock Text="Workflow Definition" VerticalAlignment="Center" FontWeight="Bold"/>
+            <ComboBox ItemsSource="{Binding Workflows}" 
+                      SelectedItem="{Binding SelectedWorkflow}" 
+                      DisplayMemberBinding="{Binding Name}" 
+                      Width="250"/>
+            <!-- Tooltip not used: Button in this Avalonia build exposes no resolvable ToolTip property. -->
+            
+            <Button Content="New" Command="{Binding CreateWorkflowCommand}" Padding="8,4,8,4"/>
+        </StackPanel>
+
+        <!-- Middle Section: Steps List and Step Editor -->
+        <Grid Grid.Row="1" ColumnDefinitions="350, *">
+            <!-- Left Pane: Workflow Steps -->
+            <DockPanel Grid.Column="0" Margin="0,0,10,0">
+                <TextBlock DockPanel.Dock="Top" Text="WORKFLOW STEPS" FontWeight="Bold" Margin="0,0,0,5"/>
+
+                <!-- Create a step for the selected workflow: PromptService registers its prompt template and '<Name>Output' variable automatically. -->
+                <Button DockPanel.Dock="Bottom" Content="+ Add Step"
+                        HorizontalAlignment="Stretch" Command="{Binding CreateStepCommand}"/>
+
+                <!-- Split by Enabled flag; right-pane button moves the selected step between sections and persists it. -->
+                <Grid RowDefinitions="Auto, *, Auto, *">
+                    <TextBlock Grid.Row="0" Text="ENABLED" FontSize="12" FontWeight="Bold" Foreground="Gray" Margin="4,6,4,2"/>
+                    <ListBox x:Name="ActiveStepsList"
+                             Grid.Row="1"
+                             ItemsSource="{Binding ActiveSteps}"
+                             SelectedItem="{Binding SelectedStep}"
+                             ItemTemplate="{StaticResource StepItemTemplate}"/>
+
+                    <TextBlock Grid.Row="2" Text="DISABLED" FontSize="12" FontWeight="Bold" Foreground="Gray" Margin="4,6,4,2"/>
+
+                    <!-- Disabled list: drop target for active rows. -->
+                    <ListBox x:Name="DisabledStepsList"
+                             Grid.Row="3"
+                             ItemsSource="{Binding DisabledSteps}"
+                             SelectedItem="{Binding SelectedStep}"
+                             ItemTemplate="{StaticResource StepItemTemplate}"/>
+                </Grid>
+            </DockPanel>
+
+            <!-- Right Pane: Step Configuration — hidden until a step is selected (req 3) -->
+            <ScrollViewer Grid.Column="1" IsVisible="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <StackPanel Spacing="15" Margin="10">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto Auto">
+                        <TextBlock Grid.Column="0" Text="Step Configuration" FontSize="18" FontWeight="Bold"/>
+                        <!-- Toggles the selected step between ENABLED and DISABLED, then persists. -->
+                        <Button Grid.Column="2" Classes="Secondary" Content="Move Up" Command="{Binding MoveStepUpCommand}" IsEnabled="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        <Button Grid.Column="3" Classes="Secondary" Content="Down" Command="{Binding MoveStepDownCommand}" IsEnabled="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        <Button Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="8,4"
+                                Classes="Secondary" Content="Enable/Disable"
+                                Command="{Binding ToggleStepEnabledCommand}"/>
+                    </Grid>
+                    
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Name"/>
+                        <TextBox Text="{Binding StepName}"/>
+                    </StackPanel>
+
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Description"/>
+                        <TextBox Text="{Binding StepDescription}" AcceptsReturn="True" Height="80" VerticalAlignment="Top"/>
+                    </StackPanel>
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Model name used when launching Pi session. If empty, system uses DefaultModelName from Project"/>
+                        <TextBox Text="{Binding StepModelName}"/>
+                    </StackPanel>
+                    <CheckBox Content="Continue if this step fails" IsChecked="{Binding StepContinueOnFailure}"/>
+
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Retry Count"/>
+                        <NumericUpDown Value="{Binding StepRetryCount}" Minimum="0"/>
+                    </StackPanel>
+
+                    <!-- Run-gate inputs; hidden for composite/documenter roles, replaced by the role note below. -->
+                    <StackPanel Spacing="5" IsVisible="{Binding ShowConditionInputs}">
+                        <TextBlock Text="Required Step"/>
+                        <ComboBox ItemsSource="{Binding RequiredStepsOptions}" SelectedItem="{Binding SelectedRequiredStepName}"/>
+                        <StackPanel Spacing="2" Margin="0,3,0,0">
+                            <TextBlock FontSize="12" Foreground="Gray" TextWrapping="Wrap"
+                               Text="This step runs only after the selected one has produced its non-empty output for the current issue — a presence gate on upstream results."/>
+                            <TextBlock FontSize="12" Foreground="Gray" TextWrapping="Wrap"
+                               Text="(blank first row = always run). Only steps ordered BEFORE this one can satisfy their own gate, so pick an earlier step; each miss logs why. The worker/reviewer retry composite ignores both fields by design."/>
+                        </StackPanel>
+
+                        <!-- Fork gate: required substring of the selected step's raw response; empty = off. -->
+                        <TextBlock Text="Required string inside that output (leave empty to ignore)"/>
+                        <TextBox Text="{Binding StepRequiredString}"/>
+                        <StackPanel Spacing="2" Margin="0,3,0,0">
+                            <TextBlock FontSize="12" Foreground="Gray" TextWrapping="Wrap"
+                               Text="Also require this exact substring in the selected step's raw response for the gate to pass — case-sensitive, whitespace significant."/>
+                            <TextBlock FontSize="12" Foreground="Gray" TextWrapping="Wrap"
+                               Text="Forks: two steps gated on ArchitectOutput each type their own marker (e.g. PLAN-B / PLAN-C) and only matching branches run."/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Why the run inputs are absent for this role. -->
+                    <TextBlock IsVisible="{Binding ShowRoleNote}" Text="{Binding RoleNoteText}" FontSize="12" Foreground="Gray" TextWrapping="Wrap"/>
+
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Prompt Template"/>
+                        <!-- Auto-created with the step; read-only here, edit it in PromptsView. -->
+                        <Grid ColumnDefinitions="*, Auto" Margin="0,2,0,2">
+                            <TextBlock Grid.Column="0" Text="{Binding StepPromptTemplateName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StepPromptTemplateName}"/>
+                            <Button Grid.Column="1" Classes="Secondary" Content="Edit Prompt..." Command="{Binding OpenPromptEditorCommand}"/>
+                        </Grid>
+                        <TextBlock Text="{Binding StepOutputVariable, StringFormat='Output Variable: {0}'}" 
+                                   FontSize="12" 
+                                   Foreground="Gray" 
+                                   Margin="0,0,0,5"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+                        <Button Content="Save Step" Command="{Binding SaveStepCommand}"/>
+                        <Button Content="Cancel" Classes="Secondary" Command="{Binding SelectStepCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Bottom Bar: Global Actions -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,10,0,0">
+         
+            <Separator Width="20" Background="Transparent"/>
+            <Button Content="Save Workflow" Command="{Binding SaveWorkflowCommand}"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,171 @@
+<Window xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepoWeaver.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="using:RepoWeaver.Views"
+             xmlns:models="clr-namespace:RepoWeaver.Models"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="650"
+             Icon="avares://RepoWeaver/Assets/Rw_v1_ico.ico"
+             x:Class="RepoWeaver.Views.MainWindow"
+             x:DataType="vm:MainWindowViewModel">
+
+  <Design.DataContext>
+        <vm:MainWindowViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Top Title Bar -->
+        <Border Grid.Row="0" Background="{StaticResource BackgroundBrush}" BorderBrush="{StaticResource SilverBrush}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <!-- Logo + Project Selector -->
+                <StackPanel Orientation="Horizontal" Spacing="12" Margin="20,12">
+<Image Source="avares://RepoWeaver/Assets/Rw_v1_ico.ico"
+                           Width="32" Height="32"
+                           VerticalAlignment="Center" />
+
+                    <!-- Project Selector -->
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="ACTIVE PROJECT"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                        <ComboBox ItemsSource="{Binding Projects}"
+                                  SelectedItem="{Binding CurrentProject, Mode=TwoWay}"
+                                  Width="180"
+                                  Background="{StaticResource BackgroundSecondaryBrush}"
+                                  BorderBrush="{StaticResource SilverBrush}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:ProjectModel">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Ellipse Name="CurrentDot" Width="8" Height="8"
+                                                 Fill="{StaticResource GoldBrush}"
+                                                 IsVisible="False" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Name}" FontSize="14"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                            <ComboBox.Styles>
+                                <Style Selector="ComboBoxItem:selected Ellipse#CurrentDot">
+                                    <Setter Property="IsVisible" Value="True"/>
+                                </Style>
+                            </ComboBox.Styles>
+                        </ComboBox>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Window Title -->
+                <TextBlock Grid.Column="1"
+                           Text="{Binding WindowTitle}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           FontSize="18"
+                           FontWeight="Medium"
+                           Foreground="{StaticResource TextBrush}"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding WindowTitle}"/>
+
+                <!-- Right side actions -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,20,0">
+<Button Content="Create New Project" IsEnabled="{Binding IsPiDetected}" Command="{Binding OpenCreateProjectWindowCommand}"
+                            Classes="Secondary" FontSize="13"/>
+                </StackPanel>
+
+                
+            </Grid>
+        </Border>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="1" ColumnDefinitions="260,*">
+
+            <!-- Left Sidebar Navigation -->
+            <Border Grid.Column="0" Background="{StaticResource BackgroundSecondaryBrush}" BorderBrush="{StaticResource SilverBrush}" BorderThickness="0,0,1,0">
+                <ListBox
+                    ItemsSource="{Binding NavigationItems}"
+                    SelectedItem="{Binding SelectedNavigationItem}"
+                    SelectionMode="Single"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Margin="8">
+
+                    <ListBox.ItemTemplate>
+
+                        <DataTemplate x:DataType="models:NavigationItem">
+
+                            <Border
+                                Padding="12"
+                                Margin="4"
+                                CornerRadius="8"
+                                Background="Transparent">
+
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="14">
+
+                                    <TextBlock
+                                        Text="{Binding Title}"
+                                        FontSize="15"
+                                        VerticalAlignment="Center"
+                                        Foreground="{StaticResource TextBrush}" />
+
+                                </StackPanel>
+
+                            </Border>
+
+                        </DataTemplate>
+
+                    </ListBox.ItemTemplate>
+
+                    <ListBox.Styles>
+
+                        <!-- Base item -->
+                        <Style Selector="ListBoxItem">
+
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0"/>
+                            <Setter Property="Background" Value="Transparent"/>
+
+                        </Style>
+
+                        <!-- Hover -->
+                        <Style Selector="ListBoxItem:pointerover Border">
+
+                            <Setter Property="Background" Value="{StaticResource BackgroundTertiaryBrush}"/>
+
+                        </Style>
+
+                        <!-- Selected -->
+                        <Style Selector="ListBoxItem:selected Border">
+
+                            <Setter Property="Background" Value="{StaticResource GoldDark}"/>
+
+                        </Style>
+
+                    </ListBox.Styles>
+
+                </ListBox>
+            </Border>
+
+            <!-- Content Area -->
+            <DockPanel Grid.Column="1" Margin="20">
+                <ContentControl
+                    Content="{Binding CurrentViewModel}"
+                    HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch"/>
+                
+               
+            </DockPanel>
+        </Grid>
+
+        <!-- Bottom Status Bar -->
+        <Border Grid.Row="2" Background="{StaticResource BackgroundBrush}" Height="32" BorderBrush="{StaticResource SilverBrush}" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" Margin="20,0" Spacing="20">
+                <TextBlock Text="Community Edition" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"/>
+                <TextBlock Text="•" Foreground="{StaticResource TextSecondaryBrush}"/>
+                <TextBlock Text="{Binding CurrentViewModel.Title}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"/>
+                <TextBlock Text="{Binding StatusSummary}" Margin="20,0,0,0" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StatusSummary}"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+
+</Window>

@@ -1,0 +1,44 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <SolidColorBrush x:Key="GoldBrush"
+                     Color="{StaticResource GoldPrimary}" />
+
+    <SolidColorBrush x:Key="GoldBrightBrush"
+                     Color="{StaticResource GoldBright}" />
+
+    <SolidColorBrush x:Key="SilverBrush"
+                     Color="{StaticResource SilverPrimary}" />
+
+    <SolidColorBrush x:Key="BackgroundBrush"
+                     Color="{StaticResource BackgroundPrimary}" />
+
+    <SolidColorBrush x:Key="BackgroundSecondaryBrush"
+                     Color="{StaticResource BackgroundSecondary}" />
+
+    <SolidColorBrush x:Key="BackgroundTertiaryBrush"
+                     Color="{StaticResource BackgroundTertiary}" />
+
+    <SolidColorBrush x:Key="TextBrush"
+                     Color="{StaticResource TextPrimary}" />
+
+    <SolidColorBrush x:Key="TextSecondaryBrush"
+                     Color="{StaticResource TextSecondary}" />
+
+    <SolidColorBrush x:Key="SuccessBrush"
+                     Color="{StaticResource SuccessColor}" />
+
+    <SolidColorBrush x:Key="WarningBrush"
+                     Color="{StaticResource WarningColor}" />
+
+    <SolidColorBrush x:Key="ErrorBrush"
+                     Color="{StaticResource ErrorColor}" />
+
+    <SolidColorBrush x:Key="BorderBrush"
+                     Color="{StaticResource BorderColor}" />
+
+    <SolidColorBrush x:Key="OverlayBrush"
+                     Color="{StaticResource OverlayColor}" />
+
+</ResourceDictionary>

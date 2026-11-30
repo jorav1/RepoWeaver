@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RepoWeaver.ViewModels"
+        x:Class="RepoWeaver.Views.IssueContextDialog"
+        x:DataType="vm:IssueContextDialogViewModel"
+        Title="Add Issue Context"
+        Width="400" Height="450"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BackgroundSecondaryBrush}">
+
+    <StackPanel Margin="20" Spacing="15">
+        <TextBlock Text="Add Issue Context" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
+
+        <StackPanel Spacing="5">
+            <TextBlock Text="File" Foreground="{StaticResource TextSecondaryBrush}"/>
+            <Grid ColumnDefinitions="*, Auto">
+                <TextBox Grid.Column="0" Text="{Binding Reference}" IsReadOnly="True" PlaceholderText="Select a file..."/>
+                <Button Grid.Column="1" Classes="Secondary" Command="{Binding SelectFileCommand}" Content="&quot;...&quot;" Width="40" HorizontalAlignment="Stretch" Margin="4,0,0,0"/>
+            </Grid>
+        </StackPanel>
+
+        <StackPanel Spacing="5">
+            <TextBlock Text="Filename" Foreground="{StaticResource TextSecondaryBrush}"/>
+            <TextBox Text="{Binding Title}" IsReadOnly="True"/>
+        </StackPanel>
+
+        <StackPanel Spacing="5">
+            <TextBlock Text="Description" Foreground="{StaticResource TextSecondaryBrush}"/>
+            <TextBox Text="{Binding Description}" Height="100" AcceptsReturn="True" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,10,0,0">
+            <Button Content="Cancel" Command="{Binding CancelCommand}" Classes="Secondary"/>
+            <Button Content="Add Context" Command="{Binding SaveCommand}" />
+        </StackPanel>
+    </StackPanel>
+</Window>

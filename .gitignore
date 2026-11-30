@@ -1,0 +1,11 @@
+obj/
+bin/
+**/node_modules/
+node_modules/
+.vs/
+*.user
+TestResults/
+.DS_Store
+*.tmp
+.pi
+.codegraph

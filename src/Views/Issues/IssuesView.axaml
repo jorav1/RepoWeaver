@@ -1,0 +1,308 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepoWeaver.ViewModels"
+             xmlns:models="using:RepoWeaver.Models"
+             x:Class="RepoWeaver.Views.IssuesView"
+             x:DataType="vm:IssuesViewModel">
+
+    <TabControl Margin="12,10,12,12">
+
+        <!-- ============ TAB 1 — ACTIVE (pending / running / failed / cancelled) + workflow controls ============ -->
+        <TabItem Header="Active">
+            <!-- Outer split mirrors the MarkdownEditor collapse idiom: col0 content / hidden-by-default side panel. -->
+            <Grid ColumnDefinitions="*, Auto">
+
+                <Grid RowDefinitions="Auto, Auto, *">
+
+                <!-- Toolbar -->
+                <WrapPanel Grid.Row="0" Margin="12,10,12,6">
+                    <Button Content="Fetch Issues" Classes="Secondary" Margin="0,0,8,8"
+                            Command="{Binding FetchIssuesCommand}" />
+
+                    <!-- Opens the non-editable remote-fetch side panel. -->
+                    <Button Content="Fetch Remote Issues" Classes="Secondary" Margin="0,0,8,8" IsEnabled="{Binding RemoteIssuesEnabled}"
+                            Command="{Binding ToggleRemoteFetchPaneCommand}" />
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="5" Margin="0,0,8,8">
+                        <TextBlock Text="Workflow:" VerticalAlignment="Center"/>
+                        <ComboBox ItemsSource="{Binding AvailableWorkflows}" 
+                                  SelectedItem="{Binding SelectedWorkflowName, Mode=TwoWay}"
+                                  Width="150" />
+                    </StackPanel>
+
+                    <Button Content="Process All" Margin="0,0,8,8"
+                            Command="{Binding ProcessAllIssuesCommand}"
+                            />
+                    <Button Content="Create Issue" Margin="0,0,8,8"
+                            Command="{Binding CreateIssueCommand}"
+                            />
+                </WrapPanel>
+
+                <!-- Create Issue Form -->
+                <StackPanel Grid.Row="1" IsVisible="{Binding IsCreatingIssue}" Margin="12,10,12,10" Spacing="10">
+                    <TextBlock Text="Create New Issue" FontWeight="Bold" FontSize="16"/>
+                    <TextBox Text="{Binding NewIssueTitle}" PlaceholderText="Title"/>
+                    <TextBox Text="{Binding NewIssueBody}" PlaceholderText="Body" Height="150" TextWrapping="Wrap" AcceptsReturn="True"/>
+                    <Grid ColumnDefinitions="*, *">
+                        <TextBox Grid.Column="0" Text="{Binding NewIssueAuthor}" PlaceholderText="Author"/>
+                        <TextBox Grid.Column="1" Text="{Binding NewIssueState}" PlaceholderText="State"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                        <Button Content="Cancel" Command="{Binding CancelCreateIssueCommand}" Classes="Secondary"/>
+                        <Button Content="Create" Command="{Binding SubmitNewIssueCommand}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Active Issue List -->
+                <ListBox Grid.Row="2"
+                         x:Name="IssueList"
+                         ItemsSource="{Binding Issues}"
+                         SelectedItem="{Binding SelectedIssue, Mode=TwoWay}"
+                         Margin="12">
+
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:IssueModel">
+
+                            <Border Classes="Card" Padding="12,10">
+
+                                <StackPanel Spacing="6">
+
+                                    <!-- HEADER ROW -->
+                                    <Grid ColumnDefinitions="Auto, *, Auto, Auto">
+
+                                        <!-- ORDER + ID -->
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="{Binding Order, StringFormat='{}{0}.'}" FontWeight="Bold"/>
+                                            <TextBlock Text="{Binding RemoteIssueId}" FontWeight="Bold"/>
+                                        </StackPanel>
+
+                                        <!-- TITLE -->
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Title}"
+                                                   FontWeight="Bold"
+                                                   TextWrapping="Wrap"
+                                                   Margin="8,0,12,0"/>
+
+                                        <!-- STATE -->
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding State}"
+                                                   Classes="Status Success"
+                                                   VerticalAlignment="Center"/>
+
+                                        <!-- ACTIONS -->
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+                                            <Button Content="▲" Width="30" Classes="Secondary" ToolTip.Tip="Move up"
+                                                    Command="{Binding #IssueList.DataContext.MoveIssueUpCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                    CommandParameter="{Binding}"/>
+                                            <Button Content="▼" Width="30" Classes="Secondary" ToolTip.Tip="Move down"
+                                                    Command="{Binding #IssueList.DataContext.MoveIssueDownCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                    CommandParameter="{Binding}"/>
+                                            <Button Content="✕" Width="30" Classes="Danger" ToolTip.Tip="Remove"
+                                                    Command="{Binding #IssueList.DataContext.RemoveIssueCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </StackPanel>
+
+                                    </Grid>
+
+                                    <!-- META ROW -->
+                                    <StackPanel Orientation="Horizontal" Spacing="6" TextElement.FontSize="12">
+                                        <TextBlock Text="by" Opacity="0.5"/>
+                                        <TextBlock Text="{Binding Author}" Opacity="0.7" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Author}"/>
+                                        <TextBlock Text="· created" Opacity="0.5"/>
+                                        <TextBlock Text="{Binding CreatedAt}" Opacity="0.6"/>
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="3*, 2*">
+                                        <!-- EXPANDABLE BODY -->
+                                        <Expander Grid.Column="0" Margin="0,0,8,0"
+                                                   Header="Description">
+                                            <StackPanel Spacing="6">
+                                               <!-- Opens the enhance dialog: original vs AI-enhanced side by side (LM Studio call). -->
+                                                <Button Content="Edit"
+                                                        HorizontalAlignment="Left"
+                                                        Command="{Binding #IssueList.DataContext.EnhanceDescriptionCommand,
+                                                                    RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                        CommandParameter="{Binding}"
+                                                        Classes="Secondary"/>
+                                                <ScrollViewer MaxHeight="480">
+                                                    <TextBlock Text="{Binding Description}"
+                                                               TextWrapping="Wrap"
+                                                               Opacity="0.8"/>
+                                                </ScrollViewer>
+
+                                             
+                                            </StackPanel>
+                                        </Expander>
+
+                                        <!-- RELATED CONTEXTS -->
+                                        <Expander Grid.Column="1" Header="Related Contexts">
+                                            <ScrollViewer MaxHeight="480">
+                                                <ItemsControl ItemsSource="{Binding ContextItems}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:IssueContextModel">
+                                                            <StackPanel Margin="0,2">
+                                                                <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="12"/>
+                                                                <TextBlock Text="{Binding Description}" FontSize="11" Opacity="0.7" TextWrapping="Wrap"/>
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </Expander>
+                                    </Grid>
+                                    <Button Content="Add Context" 
+                                            Command="{Binding #IssueList.DataContext.AddIssueContextCommand,
+                                                        RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            CommandParameter="{Binding}"
+                                            Classes="Secondary"
+                                            HorizontalAlignment="Right"
+                                            Margin="5"/>
+
+                                </StackPanel>
+
+                            </Border>
+
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+
+                </ListBox>
+
+            </Grid>
+
+            <!-- Remote-fetch side panel: non-editable config snapshot, filter-override input, fetch. -->
+            <Border Grid.Column="1" Width="420" Margin="8,10,8,0" Classes="Card" IsVisible="{Binding IsRemoteFetchPaneExpanded}">
+                <StackPanel Margin="8" Spacing="10">
+                    <TextBlock Text="Remote Fetch — Current Configuration" FontSize="16" FontWeight="SemiBold"/>
+
+                    <Grid ColumnDefinitions="2*, 8*">
+                        <TextBlock Grid.Column="0" Text="Source" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="1" Text="{Binding RemoteProviderName}"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*, 8*">
+                        <TextBlock Grid.Column="0" Text="Base URL" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="1" Text="{Binding RemoteBaseUrl}" TextWrapping="Wrap"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*, 8*">
+                        <TextBlock Grid.Column="0" Text="Owner/Organization" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="1" Text="{Binding RemoteOwnerOrOrganization}" TextWrapping="Wrap"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*, 8*">
+                        <TextBlock Grid.Column="0" Text="Repository/Project" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="1" Text="{Binding RemoteRepositoryOrProject}" TextWrapping="Wrap"/>
+                    </Grid>
+
+                    <!-- Username plus (Password OR Access Token) required for a remote fetch. -->
+                    <TextBlock IsVisible="{Binding AreRemoteCredentialsRequired}" Foreground="Red" TextWrapping="Wrap"
+                               Text="A username and at least one of Password or Access Token are required — set them in Issue Configuration."/>
+
+                    <TextBlock Text="Enabled Filters" FontWeight="SemiBold"/>
+
+                    <!-- Read-only: every enabled stored filter, fused into the fetch query by the service. -->
+                    <ItemsControl ItemsSource="{Binding EnabledFilterExpressions}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Classes="Card" Margin="0,0,8,4">
+                                    <TextBlock Text="{Binding}" Margin="6" TextWrapping="Wrap"/>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Content="Fetch" Command="{Binding FetchFromSourceCommand}" IsEnabled="{Binding RemoteIssuesEnabled}"/>
+                </StackPanel>
+            </Border>
+
+            </Grid>
+        </TabItem>
+
+        <!-- ============ TAB 2 — COMPLETED (merged to main), read-only ============ -->
+        <TabItem Header="Completed">
+            <ListBox ItemsSource="{Binding CompletedIssues}"
+                     SelectedItem="{Binding SelectedIssue, Mode=TwoWay}"
+                     Margin="12">
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:IssueModel">
+
+                        <Border Classes="Card" Padding="12,10">
+
+                            <StackPanel Spacing="6">
+
+                                <!-- HEADER ROW (no action buttons) -->
+                                <Grid ColumnDefinitions="Auto, *, Auto">
+
+                                    <!-- ORDER + ID -->
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="{Binding Order, StringFormat='{}{0}.'}" FontWeight="Bold"/>
+                                        <TextBlock Text="{Binding RemoteIssueId}" FontWeight="Bold"/>
+                                    </StackPanel>
+
+                                    <!-- TITLE -->
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Title}"
+                                               FontWeight="Bold"
+                                               TextWrapping="Wrap"
+                                               Margin="8,0,12,0"/>
+
+                                    <!-- STATE -->
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding State}"
+                                               Classes="Status Success"
+                                               VerticalAlignment="Center"/>
+
+                                </Grid>
+
+                                <!-- META ROW -->
+                                <StackPanel Orientation="Horizontal" Spacing="6" TextElement.FontSize="12">
+                                    <TextBlock Text="by" Opacity="0.5"/>
+                                    <TextBlock Text="{Binding Author}" Opacity="0.7" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Author}"/>
+                                    <TextBlock Text="· created" Opacity="0.5"/>
+                                    <TextBlock Text="{Binding CreatedAt}" Opacity="0.6"/>
+                                </StackPanel>
+                                <Grid ColumnDefinitions="3*, 2*">
+                                    <!-- EXPANDABLE BODY -->
+                                    <Expander Grid.Column="0" Margin="0,0,8,0"
+                                               Header="Description">
+                                        <ScrollViewer MaxHeight="480">
+                                            <TextBlock Text="{Binding Description}"
+                                                       TextWrapping="Wrap"
+                                                       Opacity="0.8"/>
+                                        </ScrollViewer>
+                                    </Expander>
+
+                                    <!-- RELATED CONTEXTS -->
+                                    <Expander Grid.Column="1" Header="Related Contexts">
+                                        <ScrollViewer MaxHeight="480">
+                                            <ItemsControl ItemsSource="{Binding ContextItems}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:IssueContextModel">
+                                                        <StackPanel Margin="0,2">
+                                                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="12"/>
+                                                            <TextBlock Text="{Binding Description}" FontSize="11" Opacity="0.7" TextWrapping="Wrap"/>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </Expander>
+                                </Grid>
+
+                            </StackPanel>
+
+                        </Border>
+
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+
+            </ListBox>
+        </TabItem>
+
+    </TabControl>
+</UserControl>

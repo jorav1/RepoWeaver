@@ -1,0 +1,35 @@
+---
+type: component
+status: current
+tags:
+  - component
+  - service
+aliases: []
+---
+# Git Workflow Service
+
+The `GitWorkflowService` automates standard Git operations as part of an agent's workflow. It ensures that changes are made on dedicated branches and that merges are performed only when appropriate.
+
+## Responsibilities
+
+- **Branch Management**: Automatically creates new feature branches for issues (e.g., `feature/Issue-Title`).
+- **Commit Management**: Performs commits to the current branch to persist changes made by agents.
+- **Merge Management**: Merges feature branches back into the main branch when the workflow requires it.
+- **Git State Management**: Updates the `WorkflowContext` with information about the current branch and original SHA to ensure traceability.
+
+## Key Methods
+
+All three are no-ops unless `Project.EnableGit` is on:
+
+- `CreateFeatureBranchAsync(WorkflowContext, CancellationToken)`: with *Auto-fetch* on, first ensures an `origin` remote and reconciles the local default branch (fast-forward when behind, fail the run when diverged); then creates + checks out `feature/{issue title}` (spaces → dashes) from it; records the pre-change SHA as `OriginalSha`.
+- `CommitChangesAsync(WorkflowContext, string message, CancellationToken)`: commits current worktree state; stores returned SHA in `context.CommitSha`.
+- `MergeToMainAsync(WorkflowContext, CancellationToken)`: checks out the default branch, merges the feature branch into it, and — with *Auto-push* on — pushes the merged branch to origin (a rejected push fails the run).
+
+## Dependencies
+
+- `IRepositoryService`: Provides the underlying Git operations (create branch, checkout, commit, merge).
+
+## Related
+
+- [[Services/Workflow Service]]
+- [[Services/Project Service]]

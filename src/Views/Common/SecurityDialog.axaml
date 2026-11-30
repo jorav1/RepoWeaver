@@ -1,0 +1,44 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RepoWeaver.ViewModels"
+        x:Class="RepoWeaver.Views.SecurityDialog"
+        x:DataType="vm:SecurityDialogViewModel"
+        Title="{Binding Title}"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        SizeToContent="WidthAndHeight">
+
+    <StackPanel Margin="20" Spacing="15" MinWidth="420">
+        <TextBlock Text="{Binding InfoText}" TextWrapping="Wrap" FontSize="14"/>
+
+        <StackPanel Spacing="6" IsVisible="{Binding ShowCurrentPassword}">
+            <TextBlock Text="Current master password" FontSize="12" Foreground="Gray"/>
+            <TextBox Name="CurrentPasswordBox" PasswordChar="*" PlaceholderText="Current master password"/>
+        </StackPanel>
+
+        <StackPanel Spacing="6" IsVisible="{Binding ShowPassword}">
+            <TextBlock Text="Master password" FontSize="12" Foreground="Gray"/>
+            <TextBox Name="PasswordBox" PasswordChar="*" PlaceholderText="Master password"/>
+        </StackPanel>
+
+        <StackPanel Spacing="6" IsVisible="{Binding ShowConfirm}">
+            <TextBlock Text="Confirm master password" FontSize="12" Foreground="Gray"/>
+            <TextBox Name="ConfirmPasswordBox" PasswordChar="*" PlaceholderText="Repeat master password"/>
+        </StackPanel>
+
+        <StackPanel Spacing="6" IsVisible="{Binding ShowDeleteConfirmation}">
+            <TextBlock Text="Type DELETE to confirm" FontSize="12" Foreground="Gray"/>
+            <TextBox Name="DeleteConfirmationBox" PlaceholderText="DELETE"/>
+        </StackPanel>
+
+        <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Foreground="Red"
+                   IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,10,0,0">
+            <Button Content="Continue locked" Classes="Secondary"
+                    IsVisible="{Binding ShowContinueLocked}" Click="OnContinueLockedClick"/>
+            <Button Content="Cancel" Classes="Secondary" Click="OnCancelClick"/>
+            <Button Content="{Binding SubmitLabel}" IsDefault="True" IsEnabled="{Binding CanSubmit}" Click="OnSubmitClick"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

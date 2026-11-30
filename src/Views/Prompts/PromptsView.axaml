@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepoWeaver.ViewModels"
+             xmlns:controls="using:RepoWeaver.Views.Controls"
+             xmlns:model="using:RepoWeaver.Models"
+             x:Class="RepoWeaver.Views.PromptsView"
+             x:DataType="vm:PromptsViewModel">
+    <Grid RowDefinitions="Auto, *">
+        <!-- Top Bar -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="10">
+            <TextBlock Text="Workflow:" VerticalAlignment="Center"/>
+            <ComboBox ItemsSource="{Binding Workflows}" SelectedItem="{Binding SelectedWorkflow}" DisplayMemberBinding="{Binding Name}" Width="200"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="15*, 85*">
+            <!-- Left Pane: Agent Steps -->
+            <ListBox Grid.Column="0" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" Margin="5">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="model:WorkflowStepDefinitionModel">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="{Binding Order, StringFormat='\{0\}. '}" />
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Right Pane: Markdown Editor -->
+            <controls:MarkdownEditorView Grid.Column="1" DataContext="{Binding EditorViewModel}" />
+        </Grid>
+    </Grid>
+</UserControl>

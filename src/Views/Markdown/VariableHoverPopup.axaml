@@ -1,0 +1,27 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:RepoWeaver.Models"
+    x:Class="RepoWeaver.Views.Controls.VariableHoverPopup"
+    x:DataType="models:PromptVariableDefinitionModel">
+    <Border MaxWidth="400" 
+        Background="{StaticResource BackgroundSecondaryBrush}"
+        BorderBrush="{StaticResource SilverBrush}"
+        BorderThickness="1"
+        CornerRadius="8"
+        BoxShadow="0 4 10 0 #80000000"
+        Margin="2">
+        <Grid Margin="12">
+            <StackPanel Spacing="4">         
+           
+                <TextBlock
+                    Text="{Binding DisplayContent}"
+                    FontSize="11"
+                    FontStyle="Italic"
+                    Foreground="{StaticResource TextTertiaryBrush}"
+                    TextWrapping="Wrap"/>
+            
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

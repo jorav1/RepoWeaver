@@ -1,0 +1,229 @@
+<Styles xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Window -->
+    <Style Selector="Window">
+
+        <Setter Property="Background"
+                Value="{StaticResource BackgroundBrush}" />
+
+        <Setter Property="Foreground"
+                Value="{StaticResource TextBrush}" />
+
+    </Style>
+
+    <!-- Text -->
+    <Style Selector="TextBlock">
+
+        <Setter Property="Foreground"
+                Value="{StaticResource TextBrush}" />
+
+    </Style>
+
+    <!-- Borders (Card/Panel) -->
+    <Style Selector="Border.Card, Border.Panel">
+
+        <Setter Property="Background"
+                Value="{StaticResource BackgroundSecondaryBrush}" />
+
+        <Setter Property="BorderBrush"
+                Value="{StaticResource GoldDark}" />
+
+        <Setter Property="BorderThickness"
+                Value="1" />
+
+        <Setter Property="CornerRadius"
+                Value="8" />
+
+        <Setter Property="Padding"
+                Value="12,10" />
+
+    </Style>
+
+    <!-- Buttons -->
+    <Style Selector="Button">
+
+        <Setter Property="Background"
+                Value="{StaticResource GoldBrush}" />
+
+        <Setter Property="Foreground"
+                Value="Black" />
+
+        <Setter Property="Padding"
+                Value="10,5" />
+
+        <Setter Property="CornerRadius"
+                Value="4" />
+
+    </Style>
+
+    <Style Selector="Button:pointerover">
+
+        <Setter Property="Background"
+                Value="{StaticResource GoldBrightBrush}" />
+
+    </Style>
+
+    <!-- Secondary Button -->
+    <Style Selector="Button.Secondary">
+
+        <Setter Property="Background"
+                Value="{StaticResource BackgroundTertiaryBrush}" />
+
+        <Setter Property="Foreground"
+                Value="{StaticResource TextBrush}" />
+
+        <Setter Property="BorderBrush"
+                Value="{StaticResource GoldBrush}" />
+
+        <Setter Property="Padding"
+                Value="10,5" />
+
+        <Setter Property="CornerRadius"
+                Value="4" />
+
+    </Style>
+
+    <!-- Secondary Button Hover -->
+    <Style Selector="Button.Secondary:pointerover">
+
+        <Setter Property="BorderBrush"
+                Value="{StaticResource GoldBrightBrush}" />
+
+    </Style>
+
+    <!-- Danger Button -->
+    <Style Selector="Button.Danger">
+
+        <Setter Property="Background"
+                Value="{StaticResource ErrorBrush}" />
+
+        <Setter Property="Foreground"
+                Value="White" />
+
+        <Setter Property="Padding"
+                Value="10,5" />
+
+        <Setter Property="CornerRadius"
+                Value="4" />
+
+    </Style>
+
+    <!-- Danger Button Hover -->
+    <Style Selector="Button.Danger:pointerover">
+
+        <Setter Property="Background"
+                Value="#E53935" />
+
+    </Style>
+
+    <!-- TextBoxes -->
+    <Style Selector="TextBox">
+
+        <Setter Property="Background"
+                Value="{StaticResource BackgroundTertiaryBrush}" />
+
+        <Setter Property="Foreground"
+                Value="{StaticResource TextBrush}" />
+
+        <Setter Property="BorderBrush"
+                Value="{StaticResource SilverBrush}" />
+
+    </Style>
+
+    <!-- ListBox -->
+    <Style Selector="ListBox">
+
+        <Setter Property="Background"
+                Value="{StaticResource BackgroundSecondaryBrush}" />
+
+    </Style>
+
+    <Style Selector="ListBoxItem">
+
+        <Setter Property="Padding"
+                Value="4" />
+
+    </Style>
+
+    <Style Selector="ListBoxItem:selected">
+
+        <Setter Property="Background"
+                Value="{StaticResource GoldDark}" />
+
+    </Style>
+
+    <!-- Expander -->
+    <Style Selector="Expander">
+
+        <Setter Property="Foreground"
+                Value="{StaticResource GoldBrush}" />
+
+    </Style>
+
+    <!-- TabControl -->
+    <Style Selector="TabItem">
+
+        <Setter Property="Foreground"
+                Value="{StaticResource SilverBrush}" />
+
+    </Style>
+
+    <Style Selector="TabItem:selected">
+
+        <Setter Property="Foreground"
+                Value="{StaticResource GoldBrush}" />
+
+    </Style>
+
+    <!-- Status Indicators -->
+    <Style Selector="TextBlock.Status.Success">
+
+        <Setter Property="Foreground"
+                Value="{StaticResource SuccessBrush}" />
+
+    </Style>
+
+    <Style Selector="TextBlock.Status.Warning">
+
+        <Setter Property="Foreground"
+                Value="{StaticResource WarningBrush}" />
+
+    </Style>
+
+    <Style Selector="TextBlock.Status.Error">
+
+        <Setter Property="Foreground"
+                Value="{StaticResource ErrorBrush}" />
+
+    </Style>
+
+    <!-- Navigation Button -->
+    <Style Selector="Button.NavButton">
+
+        <Setter Property="Background"
+                Value="Transparent" />
+
+        <Setter Property="Foreground"
+                Value="{StaticResource SilverBrush}" />
+
+        <Setter Property="Padding"
+                Value="12,8" />
+
+        <Setter Property="CornerRadius"
+                Value="4" />
+
+    </Style>
+
+    <!-- Navigation Button Hover -->
+    <Style Selector="Button.NavButton:pointerover">
+
+        <Setter Property="Background"
+                Value="{StaticResource GoldDark}" />
+
+        <Setter Property="Foreground"
+                Value="{StaticResource TextBrush}" />
+
+    </Style>
+
+</Styles>

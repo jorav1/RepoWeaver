@@ -1,0 +1,20 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:RepoWeaver"
+             x:Class="RepoWeaver.App">
+
+    <Application.Styles>
+        <FluentTheme />
+
+        <!-- Alternative way to load Inter fonts -->
+      <!--  <StyleInclude Source="avares://Avalonia.Fonts.Inter/Themes/Inter.axaml" />-->
+         <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+        <StyleInclude Source="avares://RepoWeaver/Themes/Theme.axaml" />
+    </Application.Styles>
+<Application.DataTemplates>
+
+    <local:ViewLocator/>
+
+</Application.DataTemplates>
+
+</Application>

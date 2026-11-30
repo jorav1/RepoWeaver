@@ -1,0 +1,158 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RepoWeaver.ViewModels"
+        x:Class="RepoWeaver.Views.CreateNewProjectFormWindow"
+        x:DataType="vm:CreateNewProjectViewModel"
+        Title="Create New Project"
+        Width="800" Height="900"
+        WindowStartupLocation="CenterScreen"
+        Background="#1e1e1e">
+
+    <ScrollViewer>
+        <StackPanel Margin="20" Spacing="20">
+            <TextBlock Text="Create New Project" FontSize="24" FontWeight="Bold" Foreground="White"/>
+            
+                    <!-- Project Basic Info -->
+            <GroupBox Header="Project Information" Foreground="White" BorderBrush="#333333" Padding="15">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Name" Foreground="Gray"/>
+                    <TextBox Text="{Binding ProjectModel.Name}"/>
+                    
+                    <TextBlock Text="Description" Foreground="Gray"/>
+                    <TextBox Text="{Binding ProjectModel.Description}" Height="60" AcceptsReturn="True"/>
+                    
+                    <TextBlock Text="Repository Path" Foreground="Gray"/>
+                    <Grid ColumnDefinitions="*, Auto">
+                        <TextBox Grid.Column="0" Text="{Binding ProjectModel.ProjectFolder}" IsReadOnly="True" Margin="0,0,4,0"/>
+                        <Button Grid.Column="1" Classes="Secondary" Command="{Binding SelectFolderCommand}" Content="&quot;...&quot;" Width="40" HorizontalAlignment="Stretch"/>
+                    </Grid>
+
+                </StackPanel>          
+                
+            </GroupBox>
+
+
+            <!-- Project Features -->
+            <GroupBox Header="Project Features" Foreground="White" BorderBrush="#333333" Padding="15">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Enabling Documentation uses PI-agent to document the changes into Obsidian-styled folder structure in the Project Folder" TextWrapping="Wrap"/>
+                    <CheckBox Content="Enable Documentation (Knowledge Base)" IsChecked="{Binding ProjectModel.EnableDocumentation}"/>
+                    <TextBlock Text="Project Documentation folder name" Foreground="Gray" IsVisible="{Binding ProjectModel.EnableDocumentation}"/>
+                    <TextBox Text="{Binding ProjectModel.DocumentationFolder}" IsVisible="{Binding ProjectModel.EnableDocumentation}"/>
+                    <TextBlock Text="Requires that Git is installed on the machine" TextWrapping="Wrap"/>
+                    <CheckBox Content="Enable Git Integration" IsChecked="{Binding ProjectModel.EnableGit}"/>
+                       <!-- Repository Settings -->
+                            <GroupBox Header="Repository Settings" Foreground="White" BorderBrush="#333333" Padding="15" IsVisible="{Binding ProjectModel.EnableGit}">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="Local Git settings"/>
+                                    <TextBlock Text="Default branch — feature branches are merged back into this (leave empty for 'main')" Foreground="Gray" TextWrapping="Wrap"/>
+                                    <TextBox Text="{Binding ProjectModel.RepositorySettings.DefaultBranch}"/>
+
+                                    <TextBlock Text="Branch prefix for new branches" Foreground="Gray"/>
+                                    <TextBox Text="{Binding ProjectModel.RepositorySettings.BranchPrefix}"/>
+
+                                    <TextBlock Text="Remote Git settings"/>
+                                    <TextBlock FontSize="12" Foreground="Gray" Opacity="0.75" TextWrapping="Wrap" Text="Saved for future use — remote git (clone, push, fetch) is not implemented yet."/>
+                                    <TextBlock Text="Provider" Foreground="Gray"/>
+                                    <ComboBox SelectedItem="{Binding ProjectModel.RepositorySettings.Provider}" ItemsSource="{Binding RepositoryProviders}" HorizontalAlignment="Stretch" />
+                                    
+                                    <TextBlock Text="Repository URL" Foreground="Gray"/>
+                                    <TextBox Text="{Binding ProjectModel.RepositorySettings.RepositoryUrl}"/>
+
+                                    <TextBlock Text="Owner / Organization" Foreground="Gray"/>
+                                    <TextBox Text="{Binding ProjectModel.RepositorySettings.Owner}"/>
+                                    
+                                    <TextBlock Text="Name of the Repository" Foreground="Gray"/>
+                                    <TextBox Text="{Binding ProjectModel.RepositorySettings.RepositoryName}"/>
+
+                          
+                
+                                    <TextBlock Text="Username" Foreground="Gray"/>
+                                    <TextBox Text="{Binding ProjectModel.RepositorySettings.Username}"/>
+                                    
+                                    <TextBlock Text="Password" Foreground="Gray"/>
+                                    <TextBox Text="{Binding ProjectModel.RepositorySettings.Password}" PasswordChar="*"/>
+                                    
+                                    <TextBlock Text="Access Token" Foreground="Gray"/>
+                                    <TextBox Text="{Binding ProjectModel.RepositorySettings.AccessToken}"/>
+                                    
+                                    <CheckBox Content="Auto Fetch" IsChecked="{Binding ProjectModel.RepositorySettings.AutoFetch}"/>
+                                    <CheckBox Content="Auto Push" IsChecked="{Binding ProjectModel.RepositorySettings.AutoPush}"/>
+                                </StackPanel>            
+                            </GroupBox>
+
+
+
+                 
+                    <TextBlock Text="Allows fetching issues from Remote Source (Gitea)" TextWrapping="Wrap"/>
+                  
+                             <!-- Issue Configuration -->
+            <GroupBox Header="Issue Configuration" Foreground="White" BorderBrush="#333333" Padding="15" IsVisible="{Binding ProjectModel.EnableRemoteIssues}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Max Issues to Retrieve" FontWeight="Bold"/>
+                    <NumericUpDown Value="{Binding ProjectModel.IssueConfiguration.MaxIssuesToRetrieve}" Minimum="1" Maximum="1000"/>
+                    
+                    <Separator Margin="0,10" Background="#333333"/>
+
+                    <TextBlock Text="Default Source" FontWeight="Bold" Foreground="Gray"/>
+                    <TextBox Text="{Binding ProjectModel.IssueConfiguration.Sources[0].Name}" PlaceholderText="Source Name"/>
+                    <ComboBox SelectedItem="{Binding ProjectModel.IssueConfiguration.Sources[0].Provider}" ItemsSource="{Binding IssueProviders}" HorizontalAlignment="Stretch" />
+                    <TextBox Text="{Binding ProjectModel.IssueConfiguration.Sources[0].BaseUrl}" PlaceholderText="Base URL (e.g. https://github.com)"/>
+                    <TextBox Text="{Binding ProjectModel.IssueConfiguration.Sources[0].OwnerOrOrganization}" PlaceholderText="Owner / Organization"/>
+                    <TextBox Text="{Binding ProjectModel.IssueConfiguration.Sources[0].RepositoryOrProject}" PlaceholderText="Repository / Project Name"/>
+                    <TextBox Text="{Binding ProjectModel.IssueConfiguration.Sources[0].Username}" PlaceholderText="Username"/>
+                    <TextBox Text="{Binding ProjectModel.IssueConfiguration.Sources[0].Password}" PasswordChar="*" PlaceholderText="Password / Token"/>
+
+                    <Separator Margin="0,10" Background="#333333"/>
+
+                    <TextBlock Text="Default Filter" FontWeight="Bold" Foreground="Gray"/>
+                    <TextBox Text="{Binding ProjectModel.IssueConfiguration.Filters[0].Name}" PlaceholderText="Filter Name"/>
+                    <TextBox Text="{Binding ProjectModel.IssueConfiguration.Filters[0].FilterExpression}" PlaceholderText="Filter Expression (e.g. label=ready)"/>
+                </StackPanel>       
+             </GroupBox>
+
+
+                    <CheckBox Content="Enable Image attachments to issues" IsChecked="{Binding ProjectModel.EnableImageContext}"/>
+                    <TextBlock FontSize="12" Foreground="Gray" Opacity="0.75" TextWrapping="Wrap" Text="When on, images attached to issues and comments are described by the vision model below and added to the issue context agents see. Requires an OpenAI-compatible endpoint serving a model that accepts image inputs."/>
+                        <GroupBox Header="Vision capable LLM settings" Foreground="White" BorderBrush="#333333" Padding="15" IsVisible="{Binding ProjectModel.EnableImageContext}">
+                            <StackPanel>
+                            <TextBlock Text="Vision capable Llm URL" Foreground="Gray"/>
+                            <TextBox Text="{Binding ProjectModel.LlmEndPoint}"/>
+
+                            <TextBlock Text="Authorization Token" Foreground="Gray"/>
+                            <TextBox Text="{Binding ProjectModel.LlmAuthToken}"/>
+                            
+                            <TextBlock Text="Name of model" Foreground="Gray"/>
+                            <TextBox Text="{Binding ProjectModel.VisionModelName}"/>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Issue Enhancement LLM settings" Foreground="White" BorderBrush="#333333" Padding="15">
+                            <StackPanel>
+                            <TextBlock Text="Enhancement Llm URL" Foreground="Gray"/>
+                            <TextBox Text="{Binding ProjectModel.IssueEnhancementEndpoint}"/>
+
+                            <TextBlock Text="Authorization Token" Foreground="Gray"/>
+                            <TextBox Text="{Binding ProjectModel.IssueEnhancementAuthToken}"/>
+
+                            <TextBlock Text="Name of model" Foreground="Gray"/>
+                            <TextBox Text="{Binding ProjectModel.IssueEnhancementModelName}"/>
+                            </StackPanel>
+                        </GroupBox>
+                </StackPanel>
+            </GroupBox>
+
+    
+        
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                <Button Content="Cancel" 
+                        Command="{Binding CancelCommand}" 
+                        Classes="Secondary"
+                        Padding="16,8" CornerRadius="4"/>
+                <Button Content="Create Project" 
+                        Command="{Binding CreateProjectCommand}"
+                        Padding="16,8" CornerRadius="4" FontSize="14"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

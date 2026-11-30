@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RepoWeaver.ViewModels"
+             x:Class="RepoWeaver.Views.SecuritySettingsView"
+             x:DataType="vm:SecuritySettingsViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="16,14" Spacing="18">
+
+            <Border Classes="Card">
+                <StackPanel Margin="14,12,0,0" Spacing="12">
+                    <TextBlock Text="Secret Protection" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock TextWrapping="Wrap" Opacity="0.75"
+                               Text="Stored secrets (LLM tokens, repository credentials) are always encrypted at rest with machine-bound keys. A master password adds a second layer: secrets stay unreadable even if someone copies your database file."/>
+                    <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" FontSize="14"/>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding ShowEnroll}">
+                        <Button Content="Set Master Password..." Command="{Binding EnrollCommand}"/>
+                    </StackPanel>
+                    <TextBlock TextWrapping="Wrap" Foreground="Gray" FontSize="12" Margin="20,0,0,0"
+                               IsVisible="{Binding ShowEnroll}"
+                               Text="If you forget the master password, stored secrets are unrecoverable — resetting protection wipes them."/>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding ShowUnlock}">
+                        <Button Content="Unlock..." Command="{Binding UnlockCommand}"/>
+                        <Button Content="Reset Protection..." Classes="Danger" Command="{Binding ResetProtectionCommand}"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding ShowChange}">
+                        <Button Content="Change Password..." Command="{Binding ChangePasswordCommand}"/>
+                        <Button Content="Reset Protection..." Classes="Danger" Command="{Binding ResetProtectionCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

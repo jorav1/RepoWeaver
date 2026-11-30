@@ -1,0 +1,17 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Include Resources first -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://RepoWeaver/Themes/Colors.axaml" />
+                <ResourceInclude Source="avares://RepoWeaver/Themes/Brushes.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <!-- Include your styles -->
+    <StyleInclude Source="avares://RepoWeaver/Themes/Styles.axaml" />
+
+</Styles>
