@@ -18,7 +18,7 @@ The architecture follows a clear separation of concerns between two primary envi
 This is the "brain" of RepoWeaver. It manages everything related to human interaction, project state, and long-running workflows.
 
 * **Context Management**: Tracks active projects, repository settings, and user sessions via `ProjectSessionService`.
-* **Workflow Engine**: Orchestrates complex multi-agent handoffs using an **Artifact-driven Workflow**. Agent stages come from per-project step definitions persisted in EF Core, executed as an ordered walk over the enabled steps — the default set is Planner → Worker → Reviewer → Documenter; worker-less workflows run every enabled step one-shot instead. Each issue run follows a git lifecycle around those steps: feature branch, worker/reviewer loop with an implementation commit between attempts (retry cap enforced), optional documenter pass and its own documentation commit, then merge back to main.
+* **Workflow Engine**: Orchestrates complex multi-agent handoffs using an **Artifact-driven Workflow**. Agent stages come from per-project step definitions persisted in EF Core, executed as an ordered walk over the enabled steps — the default set is Planner → Worker → Reviewer → Documenter; worker-less workflows run every enabled step one-shot instead. Each issue run follows a git lifecycle around those steps: feature branch, worker/reviewer loop with an implementation commit between attempts (retry cap enforced), optional documenter pass and its own documentation commit, then merge back to the configured default branch (or batch-branch PR delivery in pull-request mode).
 * **Domain Services**: Handles specific domain logic such as fetching issues (`IssueService`), managing prompts (`PromptService`), and performing Git operations (`RepositoryService`).
 
 ### 2. The Execution Engine (Pi CLI / Node.js AgentWorker)
@@ -70,7 +70,7 @@ Every major subsystem is accessed via an interface (`I...Service`). This ensures
 
 * **Data Layer**: Uses EF Core with SQLite for persistent storage of projects, settings, and history.
 * **Git Integration**: Leverages `libgit2sharp` via a dedicated abstraction layer to perform branch management and merges.
-* **AI Providers**: Agent runs go through `pi` with per-project model config; image captioning hits an OpenAI-compatible endpoint directly via the LM Studio vision service.
+* **AI Providers**: Agent runs go through `pi` with per-project model config; image captioning hits an OpenAI-compatible endpoint directly via `IOpenAiVisionService`, and issue-description enhancement via `IOpenAiChatService`.
 
 ## Related Pages
 

@@ -13,12 +13,19 @@
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
 
-  <ItemGroup>
+<ItemGroup>
+    <!-- Bundle the app wiki into the assembly so shipped builds (exe/AppImage) can browse it without a repo checkout.
+         Excludes: .obsidian config and documentation-rules.md (internal agent-maintenance rules, not user docs). -->
+    <EmbeddedResource Include="../RepoWeaverWiki/**/*.md"
+                      Exclude="../RepoWeaverWiki/.obsidian/**;../RepoWeaverWiki/documentation-rules.md"
+                      LogicalName="Wiki/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+<ItemGroup>
     <Compile Remove="RepoWeaver.Tests\**\*.cs" />
     <EmbeddedResource Remove="RepoWeaver.Tests\**" />
     <None Remove="RepoWeaver.Tests\**" />
-</ItemGroup>
-
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.0" />
     <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />

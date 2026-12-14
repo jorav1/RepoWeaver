@@ -14,6 +14,15 @@ public partial class MarkdownEditorView : UserControl
     public static readonly StyledProperty<bool> ShowVariablePaneProperty =
         AvaloniaProperty.Register<MarkdownEditorView, bool>(nameof(ShowVariablePane), true);
 
+    public static readonly StyledProperty<bool> IsReadOnlyProperty =
+        AvaloniaProperty.Register<MarkdownEditorView, bool>(nameof(IsReadOnly), false);
+
+    public bool IsReadOnly
+    {
+        get => GetValue(IsReadOnlyProperty);
+        set => SetValue(IsReadOnlyProperty, value);
+    }
+
     public bool ShowVariablePane
     {
         get => GetValue(ShowVariablePaneProperty);

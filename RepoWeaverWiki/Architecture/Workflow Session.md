@@ -42,4 +42,4 @@ Sessions self-register: construction registers into the tracker; disposal unregi
 
 * [[Components/Workflow Execution UI]] — binds one session per window; Start/Cancel/Retry are actions, not data.
 * [[Architecture/ProjectSessionService]] — project-context provider the session asks for prompts from.
-* `specs/REFACTOR_LATEST.md` in source — the decision record (design choices above were ratified there).
+* [[Features/Agent Steering]] — mid-run message injection into the live worker turn, routed per project.

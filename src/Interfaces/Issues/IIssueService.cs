@@ -23,6 +23,11 @@ public interface IIssueService
     Task UpdateIssueStatusAsync(Guid projectId, string remoteIssueId, WorkflowStatus status);
 
     /// <summary>
+    /// Deletes a locally tracked issue (and its context rows) from the database.
+    /// </summary>
+    Task DeleteIssueAsync(Guid projectId, string remoteIssueId);
+
+    /// <summary>
     /// Loads the issue configuration for a project with its sources and filters.
     /// </summary>
     Task<IssueConfigurationEntity?> GetIssueConfigurationAsync(Guid projectId);

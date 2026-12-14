@@ -6,8 +6,9 @@ aliases: []
 ---
 
 # Agent Stream Storage
+**Status:** Implemented — capture (`AgentStreamCapture`), both `WorkflowService` call sites (one-shot step + persistent worker turn), best-effort persistence (`SaveAgentStreamBestEffortAsync`) and the `RepoWeaverDbContext` configuration are in place, covered by tests in `RepoWeaver.Tests/Ai/` (`AgentStreamCaptureTests`, `AgentStreamPersistenceTests`). Storage-only still holds: no UI surface or query API.
 
-Persistence that stores the complete raw JSONL of each pi prompt send in two dedicated tables (`AgentStreams` header + `AgentStreamFrames`). Storage-only scope: no UI surface or query API with this change. Rationale first: streamed frames — thinking deltas, tool start/update/complete, response lines — were deliberately kept out of Logs and history so that what shows in the execution window's Logs section is exactly what lands as `WorkflowEventEntity` rows (workflow-level audit trail). That exclusion means today a stream lives only in memory during its run: the live-stream tab consumes it once and nothing remains when the process exits. Crashes are where this hurts most — a dead pi's partial conversation, which is precisely the highest-value replay artifact for debugging, vanishes along with `Warnings` text that currently dies un-persisted inside exception messages.
+Persistence that stores the complete raw JSONL of each pi prompt send in two dedicated tables (`AgentStreams` header + `AgentStreamFrames`). Storage-only scope: no UI surface or query API with this change. Rationale first: streamed frames — thinking deltas, tool start/update/complete, response lines — were deliberately kept out of Logs and history so that what shows in the execution window's Logs section is exactly what lands as `WorkflowEventEntity` rows (workflow-level audit trail). That exclusion meant that, before this storage existed, a stream lived only in memory during its run: the live-stream tab consumes it once and nothing remains when the process exits. Crashes are where this hurts most — a dead pi's partial conversation, which is precisely the highest-value replay artifact for debugging, vanishes along with `Warnings` text that currently dies un-persisted inside exception messages.
 
 ## Granularity: what one "stream" row is
 
@@ -45,7 +46,7 @@ Deliberate omissions: per-frame capture timestamps (wire order is authoritative 
 
 ## Capture path
 
-Raw JSONL lines exist only inside the pi session's read loop — today the line reaches its handler, gets parsed into typed progress models, and the raw payload is dropped at the parse boundary (see [[Architecture/Pi Integration]]). The design taps that single point: each line is tagged with its `FrameType` at the branch it already hits in the session handler, then forwarded via a new optional per-session callback. Because one-shot sessions are created internally by the runtime service and never exposed to callers, every session opened by that service re-broadcasts frames onto a second class-level event — exact mirror of how "session pump events ride the same class-level Progress event" already works for typed frames. Callers subscribe/unsubscribe around each send at exactly two sites: the one-shot step execution (where progress handlers are added/removed today) and the persistent worker turn window (`+=` / `-=` around `SendPrompt`). A fresh per-send collector holds buffer + sequence counter; bounded memory by construction, since the buffer dies with its own send. Honest caveat carried over unchanged from the existing pattern: a shared service instance multiplexes broadcasts to whichever handler is attached — same pre-existing exposure as today's typed-Progress event for concurrent runs; this design makes it no worse and fixing it properly (per-run pump) stays out of scope by choice.
+Raw JSONL lines exist only inside the pi session's read loop — today the line reaches its handler, gets parsed into typed progress models, and the raw payload is dropped at the parse boundary (see [[Architecture/Pi Integration]]). The implementation taps that single point: each line is tagged with its `FrameType` at the branch it already hits in the session handler, then forwarded via a new optional per-session callback. Because one-shot sessions are created internally by the runtime service and never exposed to callers, every session opened by that service re-broadcasts frames onto a second class-level event — exact mirror of how "session pump events ride the same class-level Progress event" already works for typed frames. Callers subscribe/unsubscribe around each send at exactly two sites: the one-shot step execution (where progress handlers are added/removed today) and the persistent worker turn window (`+=` / `-=` around `SendPrompt`). A fresh per-send collector holds buffer + sequence counter; bounded memory by construction, since the buffer dies with its own send. Honest caveat carried over unchanged from the existing pattern: a shared service instance multiplexes broadcasts to whichever handler is attached — same pre-existing exposure as today's typed-Progress event for concurrent runs; this design makes it no worse and fixing it properly (per-run pump) stays out of scope by choice.
 
 ## Persistence timing
 
@@ -53,18 +54,19 @@ Each stream persists **immediately after its send returns**, on a short database
 
 ## Provisioning & migration strategy
 
-The codebase creates schema with `EnsureCreated()` only — no EF Migrations folder. Consequence: fresh databases gain both tables automatically; existing dev/production databases do **not** grow them on upgrade. Bridging an existing database is a manual step today — no migration script has been written yet, so an upgraded instance must either recreate its database or add the two tables by hand (shape per the schema above). Introducing EF Migrations is deliberately *not* part of this feature — it is a project-wide decision with its own blast radius and should be evaluated separately if stream data outgrows this scheme.
+The application still creates schema with `EnsureCreated()` at startup (`Program.cs`), but an EF Migrations folder now exists (`src/Data/Migrations/` — `InitialCreate` plus the model snapshot). Consequence: fresh databases gain both tables automatically; existing dev/production databases do **not** grow them on upgrade, because `EnsureCreated()` is a no-op against an existing database and `Migrate()` is never called at runtime. Bridging an existing database is therefore still a manual step — either apply the migration out-of-band or recreate the database.
 
 ## Consequences & open sign-offs
+## Consequences & resolved sign-offs
 
-- **Storage-only scope.** No UI surface, no API query methods in this design; consumers (replay views, debugging panes) follow as their own notes once the tables exist.
-- **Veto point 1 —** `StepDefinitionId` nullable + SetNull: audit history must survive user edits to step definitions. If hard-blocking definition deletion is preferred instead (`Restrict`, non-null FK), it is a one-line configuration swap at implementation time.
-- **Veto point 2 —** `StdErrTail` kept on the header row because stderr text currently vanishes with exception messages and crashed-process replay needs it; drop if stderr belongs to the logs-only world instead.
-- **Veto point 3 —** no per-frame capture timestamp: wire order is authoritative for replay; add only if latency analysis ever enters scope.
+- **Storage-only scope.** No UI surface and no API query methods; consumers (replay views, debugging panes) follow as their own notes.
+- **Veto point 1 — resolved as designed:** `StepDefinitionId` is nullable with SetNull delete behaviour (verified in `OnModelCreating`), so audit history survives user edits to step definitions.
+- **Veto point 2 — resolved:** `StdErrTail` is kept on the header row; stderr from dead pi processes is persisted for crash post-mortems instead of dying in exception messages.
+- **Veto point 3 — resolved:** no per-frame capture timestamps; wire order is authoritative for replay. Add only if latency analysis ever enters scope.
 
 ## Related Pages
 
 [[Architecture/Pi Integration]] — where frames originate and how raw lines were previously dropped at the parse boundary.
-[[Services/Workflow Service]] — hosts both call sites (one-shot execution, persistent worker turns) plus the new immediate-persistence hook.
+[[Services/Workflow Service]] — hosts both call sites (one-shot execution, persistent worker turns) plus the immediate-persistence hook (`SaveAgentStreamBestEffortAsync`).
 [[Database/DbContext]] — schema ownership: both table configurations live in `OnModelCreating` with every other one (eighteen entities in total).
 [[Domain/EntitiesAndModels]] — carries the `AgentStreamEntity` / `AgentStreamFrameEntity` catalog entries; no paired model classes (storage-only, built directly at capture sites).

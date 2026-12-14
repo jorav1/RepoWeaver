@@ -30,10 +30,12 @@ RepoWeaver uses a service-oriented architecture where business logic is encapsul
 
 - [[Services/Workflow Progress Service]] — Tracks the real-time progress of running workflows.
 - [[Services/Workflow Logger]]
-- [[Services/History Service]] — Retrieves past workflow runs/events for the history view. — Provides logging capabilities specifically for workflow execution steps.
+- [[Services/History Service]] — Retrieves past workflow runs/events for the history view.
 
 ## Specialized Services
 
-- [[Architecture/AI Services Overview]] — Agent runtime + LM Studio vision captioning (services live under `src/Services/Ai`).
+- [[Architecture/AI Services Overview]] — Agent runtime + OpenAI-compatible vision captioning and issue-description enhancement (services live under `src/Services/Ai`).
 - [[Architecture/Markdown Hover Service]] — Handles interactive Markdown hover and variable tooltips.
 - [[Features/Doom Loop Protection]] — `DoomLoopDetector` + `DoomLoopRecoveryPromptBuilder` (`src/Services/DoomLoop/`): scores repetitive Pi-agent behavior per step execution and builds the same-session recovery prompt; wired into [[Services/Workflow Service]].
+- [[Features/Agent Steering]] — `AgentControlService` (`src/Services/Agent/`): per-project registry routing steering messages to the live worker turn.
+- [[Features/Pull Request Automation]] — `PullRequestService` (`src/Services/Git/`): opens/updates the batch-branch PR at session end via the Gitea API.

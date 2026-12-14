@@ -624,4 +624,62 @@ public class IssueServiceTests : IDisposable
         Assert.Equal(2, saved.Context.Count);
         Assert.Contains(saved.Context, c => c.Title == "new ctx");
     }
+
+    [Fact]
+    public async Task UpdateIssueStatusAsync_CompletedThenPending_RoundTrips()
+    {
+        // Arrange — the manual toggle pair the Issues view uses: Active → Completed → back to Active.
+        await using var _db = await _testDb.DbFactory.CreateDbContextAsync();
+        var projectId = Guid.NewGuid();
+        _db.Projects.Add(new ProjectEntity { Id = projectId, Name = "Test Project", IsActive = true });
+        _db.Issues.Add(new IssueEntity { Id = Guid.NewGuid(), ProjectId = projectId, RemoteIssueId = "7", Title = "Toggle me", State = "Open" });
+        await _db.SaveChangesAsync();
+
+        _mockFactory = new MockHttpClientFactory();
+        _service = new IssueService(_testDb.DbFactory, _mockFactory, _mockVision.Object);
+
+        // Act + Assert
+        await _service.UpdateIssueStatusAsync(projectId, "7", WorkflowStatus.Completed);
+        using (var dbCheck = await _testDb.DbFactory.CreateDbContextAsync())
+            Assert.Equal(WorkflowStatus.Completed, (await dbCheck.Issues.SingleAsync(x => x.RemoteIssueId == "7")).Status);
+
+        await _service.UpdateIssueStatusAsync(projectId, "7", WorkflowStatus.Pending);
+        using (var dbRecheck = await _testDb.DbFactory.CreateDbContextAsync())
+            Assert.Equal(WorkflowStatus.Pending, (await dbRecheck.Issues.SingleAsync(x => x.RemoteIssueId == "7")).Status);
+    }
+
+    [Fact]
+    public async Task DeleteIssueAsync_RemovesIssueAndCascadesContext()
+    {
+        // Arrange
+        await using var _db = await _testDb.DbFactory.CreateDbContextAsync();
+        var projectId = Guid.NewGuid();
+        _db.Projects.Add(new ProjectEntity { Id = projectId, Name = "Test Project", IsActive = true });
+        var issueId = Guid.NewGuid();
+        _db.Issues.Add(new IssueEntity
+        {
+            Id = issueId,
+            ProjectId = projectId,
+            RemoteIssueId = "99",
+            Title = "Done and deleted",
+            State = "Open",
+            Status = WorkflowStatus.Completed,
+            Context = new List<IssueContextEntity>
+            {
+                new IssueContextEntity { Id = Guid.NewGuid(), IssueId = issueId, Type = IssueContextType.Comment, Reference = "http://x/9", Title = "ctx", Enabled = true },
+            },
+        });
+        await _db.SaveChangesAsync();
+
+        _mockFactory = new MockHttpClientFactory();
+        _service = new IssueService(_testDb.DbFactory, _mockFactory, _mockVision.Object);
+
+        // Act
+        await _service.DeleteIssueAsync(projectId, "99");
+
+        // Assert — issue gone, its context rows cascade-deleted with it
+        using var dbCheck = await _testDb.DbFactory.CreateDbContextAsync();
+        Assert.Null(await dbCheck.Issues.FirstOrDefaultAsync(x => x.Id == issueId));
+        Assert.Empty(await dbCheck.IssueContexts.Where(x => x.IssueId == issueId).ToListAsync());
+    }
 }

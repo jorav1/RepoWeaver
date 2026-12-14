@@ -7,5 +7,7 @@ node_modules/
 TestResults/
 .DS_Store
 *.tmp
-.pi/skills/
-.codegraph/
+.pi
+.codegraph
+.obsidian/workspace.json
+dist/

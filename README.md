@@ -162,6 +162,72 @@ An optional **master password** adds a second layer: with it set, secrets stay u
 - **Unlock** — prompted automatically when the app starts while locked. *Continue locked* keeps the app usable with secrets hidden; saving a secret while locked is refused until you unlock.
 - **Change Password** — re-encrypts everything under the new password, all-or-nothing.
 - **Reset Protection** — destructive: wipes all stored secrets and removes the password. You re-enter credentials afterwards.
+
+## Building the desktop app
+
+All builds are `dotnet publish` with `--self-contained true` — end users need no .NET installation. Run the commands from the repo root; cross-publishing works from any OS (verified: win-x64 and osx-arm64 published from Linux). Output goes to `dist/`, which is gitignored.
+
+### Linux — AppImage
+
+```bash
+# 1. Publish
+dotnet publish src/RepoWeaver.csproj -c Release -r linux-x64 --self-contained true -o /tmp/rw-publish
+
+# 2. Assemble the AppDir
+APPDIR=/tmp/RepoWeaver.AppDir
+rm -rf "$APPDIR" && mkdir -p "$APPDIR/usr/bin"
+cp -r /tmp/rw-publish/. "$APPDIR/usr/bin/"
+cp src/Assets/repoweaver_transparent.png "$APPDIR/repoweaver.png"
+
+cat > "$APPDIR/RepoWeaver.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=RepoWeaver
+Comment=AI-assisted issue-to-PR workflow orchestrator
+Exec=RepoWeaver
+Icon=repoweaver
+Terminal=false
+Categories=Development;ProjectManagement;
+EOF
+
+cat > "$APPDIR/AppRun" <<'EOF'
+#!/bin/sh
+SELF=$(readlink -f "$0")
+HERE=${SELF%/*}
+exec "${HERE}/usr/bin/RepoWeaver" "$@"
+EOF
+chmod +x "$APPDIR/AppRun"
+chmod -R a+rX "$APPDIR"    # AppImages run for other users too — fix file modes
+
+# 3. Package (appimagetool is a one-time download)
+curl -fsSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+chmod +x /tmp/appimagetool
+mkdir -p dist
+ARCH=x86_64 /tmp/appimagetool "$APPDIR" dist/RepoWeaver-x86_64.AppImage
+```
+
+Result: `dist/RepoWeaver-x86_64.AppImage` (~56 MB). Running it needs FUSE (`/dev/fuse` + the user in the `fuse` group); without FUSE, launch with `--appimage-extract-and-run`.
+
+### Windows — .exe
+
+```powershell
+dotnet publish src/RepoWeaver.csproj -c Release -r win-x64 --self-contained true -o dist\publish-win
+```
+
+Result: `dist\publish-win\RepoWeaver.exe` — zip the folder to distribute. The project already carries the application icon (`Assets/Rw_v1_ico.ico`) and manifest, so the exe is branded out of the box. An installer (Inno Setup / MSIX / Squirrel) is not automated — the portable exe is the build artifact.
+
+### macOS
+
+```bash
+# Apple Silicon
+dotnet publish src/RepoWeaver.csproj -c Release -r osx-arm64 --self-contained true -o dist/publish-mac-arm64
+
+# Intel
+dotnet publish src/RepoWeaver.csproj -c Release -r osx-x64 --self-contained true -o dist/publish-mac-x64
+```
+
+Result: a self-contained `RepoWeaver` Mach-O binary per architecture — runnable directly from a terminal. A Finder-integrated `.app` bundle / `.dmg` is not automated; to wrap it, place the binary at `RepoWeaver.app/Contents/MacOS/RepoWeaver` inside a bundle with an `Info.plist`. Unsigned binaries trigger Gatekeeper on first run (`xattr -dr com.apple.quarantine RepoWeaver` or right-click → Open).
+
 ## Repository layout
 
 ```

@@ -8,7 +8,7 @@ aliases: []
 ---
 # Workflow Service
 
-The `WorkflowService` is the primary orchestrator in RepoWeaver. It runs per-project workflows (step definitions persisted in EF Core) over a list of issues and drives them through a git lifecycle — feature branch, worker/reviewer loop with commits between attempts, optional documentation pass, merge back to main.
+The `WorkflowService` is the primary orchestrator in RepoWeaver. It runs per-project workflows (step definitions persisted in EF Core) over a list of issues and drives them through a git lifecycle — feature branch (or a shared batch branch in pull-request mode), worker/reviewer loop with commits between attempts, optional documentation pass, merge back to the configured default branch.
 
 ## Responsibilities
 

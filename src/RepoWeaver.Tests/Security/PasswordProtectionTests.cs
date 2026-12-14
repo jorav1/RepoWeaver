@@ -54,7 +54,7 @@ public sealed class PasswordProtectionTests : IDisposable
                 .ReplaceService<IModelCacheKeyFactory, UniqueModelCacheKeyFactory>()
                 .Options;
             var ctx = new RepoWeaverDbContext(options, Protector);
-            ctx.Database.EnsureCreated();
+            ctx.Database.Migrate();
             return ctx;
         }
     }

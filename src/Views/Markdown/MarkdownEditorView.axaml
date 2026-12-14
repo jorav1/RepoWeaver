@@ -45,7 +45,8 @@
                         <Button
                             Content="💾 Save"
                             Command="{Binding SaveCommand}"
-                            IsEnabled="{Binding IsDirty}" />
+                            IsEnabled="{Binding IsDirty}"
+                            IsVisible="{Binding !IsReadOnly, RelativeSource={RelativeSource AncestorType=controls:MarkdownEditorView}}" />
 
                     </StackPanel>
 
@@ -86,6 +87,7 @@
                      LineNumbersMargin="10,0,20,0"
                      HorizontalScrollBarVisibility="Auto"
                     VerticalScrollBarVisibility="Visible"
+                    IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource AncestorType=controls:MarkdownEditorView}}"
                     />
 
                 <!-- ======================== -->

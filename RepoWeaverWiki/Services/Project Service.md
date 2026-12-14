@@ -17,7 +17,7 @@ The `ProjectService` is responsible for managing the lifecycle and configuration
 - **Workflow Initialization**: Automatically initializes default workflows for a new project.
 - **Variable Initialization**: Sets up default prompt variables (e.g., `IssueTitle`, `IssueBody`, `ProjectName`) when a project is created.
 - **Knowledge Base Management**: Triggers the creation of a dedicated knowledge base if requested during project setup.
-- **Default Variable Seeding**: On create, seeds per-project variables — `IssueTitle`, `IssueBody` (type `Issue`), `ProjectName` & the wiki path variable (`{ProjectFolder}/{DocumentationFolder}`) and base/commit SHA placeholders. The constructor's optional `IPromptService?` is injected but not yet used.
+- **Default Variable Seeding**: On create, seeds per-project variables — `IssueTitle`, `IssueBody` (type `Issue`), `ProjectName` & the wiki path variable (`{ProjectFolder}/{DocumentationFolder}`) and base/commit SHA placeholders. Seeding goes through EF Core directly.
 
 ## Key Methods
 
@@ -32,7 +32,6 @@ The `ProjectService` is responsible for managing the lifecycle and configuration
 - `IDbContextFactory<RepoWeaverDbContext>`: For data persistence.
 - `IKnowledgeBaseService`: To initialize/create knowledge bases.
 - `IWorkflowService`: To initialize default workflows.
-- `IPromptService`: Injected (optional, nullable) — currently unused in this service; variable seeding goes through EF Core directly.
 
 ## Related
 

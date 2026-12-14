@@ -37,5 +37,5 @@ When documentation is enabled, the integration transforms remote attachments int
 
 ## Related
 
-* [[Architecture/IssueService]]
+* [[Services/Issue Service]]
 * [[Features/Issue Context Enrichment]]

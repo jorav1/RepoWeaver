@@ -15,7 +15,7 @@ The `KnowledgeBaseService` manages the project's "Project Memory"—an Obsidian-
 - **Vault Management**: Creates and maintains the folder structure for the knowledge base (e.g., Architecture, Decisions, Features, etc.).
 - **Content Synchronization**: Provides methods to refresh the view of the knowledge base, scanning the filesystem to discover new notes and files.
 - **Knowledge Structuring**: Manages the creation and deletion of folders and Markdown files within the vault.
-- **Template Management**: Initializes the knowledge base with standard templates and structure (e.g., `Index.md`, `Project.md`) to ensure consistency.
+- **Template Management**: Initializes the knowledge base with standard templates and structure (`Index.md`, `Project.md`, `Documentation Rules.md`) to ensure consistency.
 - **External Integration**: Provides the ability to open the knowledge base folder directly in the user's operating system.
 
 ## Key Methods

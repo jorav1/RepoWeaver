@@ -18,6 +18,7 @@ The `WorkflowProgressService` is responsible for reporting the real-time executi
 ## Key Methods
 
 - `IWorkflowProgressService.Report(context, message, stage, eventType)`: builds an `AgentProgressEventModel` (including current branch) and raises it to observers.
+- `IWorkflowProgressService.Report(context, AgentProgressEventModel)`: the lower-level overload — delivers a pre-built event through the session's own reporter (`context.Reporter`), the sole progress path.
 
 ## Related
 

@@ -11,7 +11,7 @@ RepoWeaver follows a strict **MVVM** pattern for its frontend architecture, ensu
 
 ## Model
 
-Models represent the data of the system. Many are no longer plain POCOs: those bound directly in the UI derive from `CommunityToolkit.Mvvm`'s `ObservableObject` with `[ObservableProperty]` (e.g., `ProjectModel`, `RepositorySettingsModel`) so bindings update automatically; pure DTO models like `IssueModel` stay inert.
+Models represent the data of the system. Many are no longer plain POCOs: those bound directly in the UI derive from `CommunityToolkit.Mvvm`'s `ObservableObject` with `[ObservableProperty]` (e.g., `ProjectModel`, `RepositorySettingsModel`, `IssueModel`) so bindings update automatically; pure DTO models like `WorkflowContext`, `AgentProgressEventModel` and `GitBranchModel` stay inert.
 
 Models bound directly in the UI may also expose *derived display properties* — formatted strings and status colors computed from raw data (e.g. `WorkflowRunModel.StatusColor`, `WorkflowEventModel.PayloadText`). The app deliberately has **no value-converter infrastructure**: formatting happens once on the model/helper side, and visibility/empty states are plain `[ObservableProperty]` bools on ViewModels rather than converter-driven bindings.
 

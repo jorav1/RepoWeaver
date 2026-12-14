@@ -38,6 +38,10 @@ public partial class MarkdownEditorViewModel : ViewModelBase
 
     public bool IsSaved => !IsDirty;
 
+    /// <summary>When true the editor is a read-only document viewer: no dirty tracking, no save, no variable refresh.</summary>
+    [ObservableProperty]
+    private bool _isReadOnlyMode;
+
     [ObservableProperty]
     private bool _isTemplateMode;
 
@@ -146,6 +150,17 @@ public partial class MarkdownEditorViewModel : ViewModelBase
         await RefreshVariablesAsync();
     }
 
+    /// <summary>Loads content for read-only display: no variable refresh, no dirty tracking.</summary>
+    public Task LoadReadOnlyAsync(string filePath, string content)
+    {
+        IsTemplateMode = false;
+        FilePath = filePath;
+        FileName = Path.GetFileName(filePath);
+        Text = content ?? string.Empty;
+        IsDirty = false;
+        return Task.CompletedTask;
+    }
+
     public async Task LoadTemplateAsync(Guid templateId, string content)
     {
         IsTemplateMode = true;
@@ -159,6 +174,7 @@ public partial class MarkdownEditorViewModel : ViewModelBase
     [RelayCommand]
     public async Task Save()
     {
+        if (IsReadOnlyMode) return;
         try 
         {
             if (IsTemplateMode && TemplateId.HasValue)
@@ -174,7 +190,7 @@ public partial class MarkdownEditorViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Error saving content: {ex.Message}");
+            ErrorService.Instance.ReportError("Failed to save content.", ex);
         }
     }
 
@@ -265,6 +281,7 @@ public partial class MarkdownEditorViewModel : ViewModelBase
 
     public void MarkAsDirty()
     {
+        if (IsReadOnlyMode) return;
         IsDirty = true;
         _ = UpdateDiscoveredVariablesAsync(); // Re-scan variables when content changes
     }

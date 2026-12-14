@@ -32,7 +32,7 @@ public sealed class TestDatabase : IDisposable
         // Create schema
         using (var db = new RepoWeaverDbContext(_options))
         {
-            db.Database.EnsureCreated();
+            db.Database.Migrate(); // migrate (not EnsureCreated) so tests exercise the real migration pipeline
         }
 
         DbFactory = new SimpleDbContextFactory(_options);

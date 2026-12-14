@@ -17,7 +17,7 @@ The orchestrator manages the high-level lifecycle of a task, transitioning from 
 
 ### Vision & Multimodal Capabilities
 
-Through `ILmStudioVisionService`, RepoWeaver can process image files by encoding them as data URIs and sending them alongside prompts to vision-capable models. This allows agents to "see" UI screenshots or diagrams provided in the project context. A local file-based cache is used for descriptions of previously processed images to optimize performance.
+Through `IOpenAiVisionService`, RepoWeaver can process image files by encoding them as data URIs and sending them alongside prompts to vision-capable models on any OpenAI-compatible endpoint. This allows agents to "see" UI screenshots or diagrams provided in the project context. A local file-based cache (`{image}.description.md` sidecars, validated by last-write time) is used for descriptions of previously processed images to optimize performance. A sibling text-only client, `IOpenAiChatService`, enhances issue descriptions via `/v1/chat/completions` — see [[Features/Issue Description Enhancement]].
 
 ### Prompt Management
 

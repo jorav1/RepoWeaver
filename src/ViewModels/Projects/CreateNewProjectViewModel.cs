@@ -95,9 +95,9 @@ public partial class CreateNewProjectViewModel : ViewModelBase
             await _projectSessionService.SetCurrentProjectAsync(result);
             RequestClose?.Invoke(this, EventArgs.Empty);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // Handle errors (e.g., show a dialog)
+            ErrorService.Instance.ReportError("Failed to create project.", ex);
         }
         finally
         {

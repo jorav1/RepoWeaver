@@ -144,6 +144,14 @@ private bool _isRunning;
             }
         );
 
+        NavigationItems.Add(
+            new NavigationItem
+            {
+                Title = "Wiki",
+                ViewModel = factory.Create<DocumentationViewModel>()
+            }
+        );
+
         // Cross-view navigation hook (same pattern as ErrorService.Instance): child views jump to Prompts with a step pre-selected.
         OpenPromptInEditor = (workflow, step) => Dispatcher.UIThread.Post(() =>
         {

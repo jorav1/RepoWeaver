@@ -68,7 +68,7 @@ public class WorkflowIntegrationTests : IDisposable
         _provider = services.BuildServiceProvider();
 
         using var context = _provider.GetRequiredService<RepoWeaverDbContext>();
-        context.Database.EnsureCreated();
+        context.Database.Migrate();
     }
 
     [Fact]

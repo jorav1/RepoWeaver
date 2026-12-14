@@ -25,7 +25,7 @@ To enhance the user experience in the Markdown editor by providing contextual in
 ## Dependencies
 
 * `AvaloniaEdit`: Used for document offset calculation and event handling.
-* `PromptVariableModel`: The domain model providing the metadata to display.
+* `PromptVariableDefinitionModel`: The domain model providing the metadata to display.
 * `MarkdownEditorView`: The view that hosts the service.
 
 ## Implementation Details

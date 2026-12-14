@@ -196,6 +196,58 @@ public partial class IssuesViewModel : ViewModelBase, IDisposable
             CompletedIssues[i].Order = i + 1;
     }
 
+    // Shared persistence for the manual status toggles — refetch so the row physically moves between the Active and Completed tabs.
+    private async Task SetIssueStatusAsync(IssueModel? issue, WorkflowStatus status)
+    {
+        if (issue == null || !_currentProjectId.HasValue) return;
+        try
+        {
+            await _issueService.UpdateIssueStatusAsync(_currentProjectId.Value, issue.RemoteIssueId, status);
+            await FetchIssuesAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorService.Instance.ReportError("Failed to update issue status.", ex);
+        }
+    }
+
+    [RelayCommand]
+    private async Task MarkComplete(IssueModel? issue = null)
+    {
+        await SetIssueStatusAsync(issue ?? SelectedIssue, WorkflowStatus.Completed);
+    }
+
+    [RelayCommand]
+    private async Task ReopenIssue(IssueModel? issue = null)
+    {
+        await SetIssueStatusAsync(issue ?? SelectedIssue, WorkflowStatus.Pending);
+    }
+
+    // Deletes a completed issue from the database — irreversible, so confirm first. No SelectedIssue fallback: never delete a row the user didn't click.
+    [RelayCommand]
+    private async Task DeleteIssue(IssueModel? issue = null)
+    {
+        if (issue == null || !_currentProjectId.HasValue) return;
+
+        var lifetime = Avalonia.Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
+        if (lifetime?.MainWindow is not { } owner) return;
+
+        var dialog = new ConfirmDialog { Message = $"Permanently delete issue '{issue.Title}'?" };
+        await dialog.ShowDialog(owner);
+        if (dialog.Result != true) return;
+
+        try
+        {
+            await _issueService.DeleteIssueAsync(_currentProjectId.Value, issue.RemoteIssueId);
+            if (ReferenceEquals(SelectedIssue, issue)) SelectedIssue = null;
+            await FetchIssuesAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorService.Instance.ReportError("Failed to delete issue.", ex);
+        }
+    }
+
 
 
  
@@ -246,7 +298,7 @@ public partial class IssuesViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Error creating issue: {ex.Message}");   // execution logs no longer live here (Phase B)
+            ErrorService.Instance.ReportError("Failed to create issue.", ex);
             IsCreatingIssue = false;
         }
     }

@@ -28,8 +28,8 @@ aliases: []
 
 The prompt system is DB-backed (no filesystem packs):
 
-- **PromptTemplates** (`PromptTemplateEntity`): one per agent role — FK to `WorkflowStepDefinition`, unique index on `Role`; deleting a step sets its template's FK null, not cascade.
-- **PromptVariableDefinitions**: catalog of `{...}` variables; unique index on variable name.
+- **PromptTemplates** (`PromptTemplateEntity`): prompt bodies linked to workflow steps. The FK is owned from the step side — `WorkflowStepDefinitionEntity.PromptTemplateId` (delete behaviour SetNull); the template's own `WorkflowStepId` column is unmapped and stays NULL. There is no unique index on `Role` (the unique-index line on `Name` is commented out).
+- **PromptVariableDefinitions**: catalog of `{...}` variables; unique index is the composite `(ProjectId, Name)` — names are unique per project, not globally.
 - **PromptVariableValues**: *per-project* values for definitions (cascade delete, composite unique index `ProjectId` + `VariableDefinitionId`).
 - **PromptTemplateVariables**: join table binding templates to the variables they consume (composite unique index).
 
@@ -45,7 +45,7 @@ Verified in `OnModelCreating`:
 
 - Project names unique; `RepositorySettings` and `IssueConfigurations` strictly 1:1 via composite/unique indexes on their project FKs.
 - Deletes are cascading for owned children (repository settings, issue configuration + sources/filters/issues/context, per-project variable values & template bindings) — deleting a project removes its metadata tree; workflow step → prompt-template is deliberately `SetNull`.
-- Indexes back the hot paths: unique `(WorkflowDefinitionId, Order)` for ordered steps, run lookups by status and started-at (plus composite `ProjectId` + `StartedAt`, `ProjectId` + `RemoteIssueId`) and event listing under a run.
+- Indexes back the hot paths: a (non-unique) `(WorkflowDefinitionId, Order)` index for ordered steps, run lookups by status and started-at (plus composite `ProjectId` + `StartedAt`, `ProjectId` + `RemoteIssueId`) and event listing under a run.
 
 ## Data Mapping Strategy
 

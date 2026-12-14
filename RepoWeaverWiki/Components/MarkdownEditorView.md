@@ -20,7 +20,7 @@ Provides a rich text editing experience specifically optimized for Markdown cont
 * **Syntax Highlighting**: Provides high-performance, custom visual feedback for Markdown syntax using a lightweight `AvaloniaEdit` implementation (see [[Components/Markdown Syntax Highlighting]]).
 * **Text Manipulation**: Line numbers are enabled natively by `AvaloniaEdit`; native editor undo/redo is available.
 * **State Synchronization**: Maintains a reactive link between the visual editor state and the underlying `MarkdownEditorViewModel`.
-* **Visual Feedback**: Displays file metadata (name, encoding) and an "unsaved changes" indicator in a dedicated status bar.
+* **Visual Feedback**: A status bar shows the file name, a static "Markdown / UTF-8" label and an "unsaved changes" (Modified) indicator.
 
 ## Dependencies
 

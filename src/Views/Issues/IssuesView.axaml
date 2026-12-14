@@ -97,6 +97,9 @@
                                             <Button Content="▼" Width="30" Classes="Secondary" ToolTip.Tip="Move down"
                                                     Command="{Binding #IssueList.DataContext.MoveIssueDownCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                                     CommandParameter="{Binding}"/>
+                                            <Button Content="✓" Width="30" Classes="Secondary" ToolTip.Tip="Mark complete"
+                                                    Command="{Binding #IssueList.DataContext.MarkCompleteCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                    CommandParameter="{Binding}"/>
                                             <Button Content="✕" Width="30" Classes="Danger" ToolTip.Tip="Remove"
                                                     Command="{Binding #IssueList.DataContext.RemoveIssueCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                                     CommandParameter="{Binding}"/>
@@ -224,7 +227,7 @@
 
         <!-- ============ TAB 2 — COMPLETED (merged to main), read-only ============ -->
         <TabItem Header="Completed">
-            <ListBox ItemsSource="{Binding CompletedIssues}"
+            <ListBox x:Name="CompletedIssueList" ItemsSource="{Binding CompletedIssues}"
                      SelectedItem="{Binding SelectedIssue, Mode=TwoWay}"
                      Margin="12">
 
@@ -235,9 +238,8 @@
 
                             <StackPanel Spacing="6">
 
-                                <!-- HEADER ROW (no action buttons) -->
-                                <Grid ColumnDefinitions="Auto, *, Auto">
-
+                                    <!-- HEADER ROW + ACTIONS (reopen / delete) -->
+                                    <Grid ColumnDefinitions="Auto, *, Auto, Auto">
                                     <!-- ORDER + ID -->
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
                                         <TextBlock Text="{Binding Order, StringFormat='{}{0}.'}" FontWeight="Bold"/>
@@ -257,6 +259,15 @@
                                                Classes="Status Success"
                                                VerticalAlignment="Center"/>
 
+                                    <!-- ACTIONS -->
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+                                        <Button Content="↩" Width="30" Classes="Secondary" ToolTip.Tip="Reopen — move back to Active"
+                                                Command="{Binding #CompletedIssueList.DataContext.ReopenIssueCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                CommandParameter="{Binding}"/>
+                                        <Button Content="✕" Width="30" Classes="Danger" ToolTip.Tip="Delete from database"
+                                                Command="{Binding #CompletedIssueList.DataContext.DeleteIssueCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                CommandParameter="{Binding}"/>
+                                    </StackPanel>
                                 </Grid>
 
                                 <!-- META ROW -->

@@ -16,18 +16,19 @@ The primary navigation layout consists of three main regions:
 ### 1. Sidebar / Project Context
 
 * **Project Selector**: Allows users to switch between different project contexts, which reloads the global state (Repository paths, AI connections).
-* **Navigation Menu**: Provides access to high-level modules including Issues, Prompts, Settings, and History.
+* **Navigation Menu**: Provides access to high-level modules: Issues / Tickets, Workflow, Prompts, Settings, History, and Knowledge Base.
 
 ### 2. Main Content Area
 
 The central region dynamically swaps views based on the selected navigation item:
 
 * **Issues View**: A searchable list of tickets fed by the configured issue source — Gitea is implemented today; GitHub/GitLab/Jira/Azure DevOps are stubs. Supports filtering by state/label.
-* **Prompts View**: Management interface for AI instructions; allows users to toggle active prompt collections and view version history.
+* **Prompts View**: Management interface for the DB-backed prompt templates and workflow step definitions — edit step prompts, reorder steps, and manage per-project prompt variables. (Prompt collections/packs were removed; everything is database-backed now.)
+* **Workflow View**: per-project workflow and step management — create workflows/steps, reorder steps, set conditions and run gates, and open a step's prompt template in the editor (`WorkflowSetupViewModel` on top of `IPromptService`).
+* **Knowledge Base View**: browse the project's markdown vault (folders + files) via `IKnowledgeBaseService`.
 * **Settings Views**: Context-specific configuration panels:
   * **Project Settings**: Repository paths, Git branch prefixes, and local folder mappings.
   * **Issue Config**: Mapping logic for external sources and filter expressions.
-
 ### 3. History View
 
 A post-hoc audit browser over persisted workflow runs — it loads recorded data via `IHistoryService` for the active project rather than streaming live updates (live monitoring is the [[Components/Workflow Execution UI]] window). The layout is a master-detail split:
@@ -50,7 +51,7 @@ All Views are bound to corresponding **ViewModels** which utilize `ViewModelBase
 ### Key Interaction Flows
 
 1. **Issue Lifecycle**: User selects an issue $\rightarrow$ ViewModel triggers a workflow via `IWorkflowService` $\rightarrow$ Progress is streamed back into the [[Components/Workflow Execution UI]] window; completed runs are auditable in the History View.
-2. **Prompt Management**: User edits a prompt collection $\rightarrow$ ViewModel validates input $\rightarrow$ `IPromptService` persists changes to SQLite; UI updates instantly upon success.
+2. **Prompt Management**: User edits a prompt template or step definition $\rightarrow$ ViewModel validates input $\rightarrow$ `IPromptService` persists changes to SQLite; UI updates instantly upon success.
 
 ## Design Principles
 

@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:RepoWeaver.ViewModels"
+             xmlns:models="using:RepoWeaver.Models"
+             xmlns:controls="using:RepoWeaver.Views.Controls"
+             x:Class="RepoWeaver.Views.DocumentationView"
+             x:DataType="vm:DocumentationViewModel"
+             mc:Ignorable="d"
+             d:DesignWidth="1200"
+             d:DesignHeight="700">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="PageTemplate" x:DataType="models:WikiPageModel">
+            <Grid ColumnDefinitions="24,*">
+                <TextBlock Text="📄"/>
+                <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Header -->
+        <StackPanel Spacing="6" Margin="0,8">
+            <TextBlock Text="Wiki" FontSize="22" FontWeight="Bold"/>
+            <TextBlock Text="{Binding VersionStamp}" Opacity="0.7"/>
+            <TextBox Text="{Binding SearchText}"
+                     PlaceholderText="Search the wiki…"
+                     MaxWidth="480"
+                     HorizontalAlignment="Left"/>
+        </StackPanel>
+
+        <!-- Body: navigation | editor -->
+        <Grid Grid.Row="1" ColumnDefinitions="300,8,*" Margin="0,8,0,0">
+
+            <!-- Left: folder/page tree, or search results while searching -->
+            <Border Classes="Card" Padding="10">
+                <Grid>
+                    <!-- Tree (hidden while searching) -->
+                    <StackPanel IsVisible="{Binding !IsSearching}">
+                        <TextBlock Text="Sections" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <ListBox ItemsSource="{Binding WikiTree.Folders}"
+                                 SelectedItem="{Binding WikiTree.SelectedFolder, Mode=TwoWay}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:WikiFolderModel">
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- Root pages (no folder selected) -->
+                        <StackPanel IsVisible="{Binding WikiTree.SelectedFolder, Converter={x:Static ObjectConverters.IsNull}}">
+                            <TextBlock Text="Overview" FontWeight="Bold" Margin="0,15,0,8"/>
+                            <ListBox ItemsSource="{Binding WikiTree.RootPages}"
+                                     SelectedItem="{Binding WikiTree.SelectedPage, Mode=TwoWay}">
+                                <ListBox.ItemTemplate>
+                                    <StaticResource ResourceKey="PageTemplate"/>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+
+                        <!-- Selected folder's pages -->
+                        <StackPanel IsVisible="{Binding WikiTree.SelectedFolder, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock Text="Section Contents" FontWeight="Bold" Margin="0,15,0,8"/>
+                            <ListBox ItemsSource="{Binding WikiTree.SelectedFolder.Pages}"
+                                     SelectedItem="{Binding WikiTree.SelectedPage, Mode=TwoWay}">
+                                <ListBox.ItemTemplate>
+                                    <StaticResource ResourceKey="PageTemplate"/>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Search results (shown while searching) -->
+                    <StackPanel IsVisible="{Binding IsSearching}">
+                        <TextBlock Text="Search Results" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <ListBox ItemsSource="{Binding SearchResults}"
+                                 SelectedItem="{Binding SelectedSearchResult, Mode=TwoWay}">
+                            <ListBox.ItemTemplate>
+                                <StaticResource ResourceKey="PageTemplate"/>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Right: read-only markdown viewer -->
+            <Border Grid.Column="2" Classes="Card" Padding="0">
+                <controls:MarkdownEditorView ShowVariablePane="False"
+                                             IsReadOnly="True"
+                                             DataContext="{Binding EditorViewModel}"/>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

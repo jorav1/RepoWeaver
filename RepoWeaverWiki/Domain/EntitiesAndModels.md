@@ -18,7 +18,7 @@ RepoWeaver follows a strict separation between **Entities** (database-mapped obj
 The primary unit of work in RepoWeaver.
 
 - **Purpose**: Represents a unique software project being managed by the orchestrator.
-- **Key Attributes**: Repository folder (`ProjectFolder`), inline LLM configuration (endpoint, auth token, default/vision model names — no temperature knob), feature flags (`EnableDocumentation`, `EnableImageContext`, `EnableGit`, `EnableRemoteIssues`) and a workflow retry budget (`RetryCount`).
+- **Key Attributes**: Repository folder (`ProjectFolder`), inline LLM configuration (endpoint, auth token, default/vision model names, plus a separate issue-enhancement endpoint/model/token triple that falls back to the vision connection — no temperature knob), feature flags (`EnableDocumentation`, `EnableImageContext`, `EnableGit`, `EnableRemoteIssues`) and a workflow retry budget (`RetryCount`).
 - **Relationships**: One-to-one with an `IssueConfiguration` object, a `RepositorySettings` and a `DoomLoopSettings` row; owns multiple `WorkflowDefinition`s (user-defined pipelines) plus executed `WorkflowRun`s.
 
 ### `RepositorySettingsModel` / `RepositorySettingsEntity`
@@ -57,7 +57,7 @@ Defines how issues are discovered and filtered for a project.
 
 The instructions provided to the LLM for one agent role.
 
-- **Purpose**: Holds a single prompt body plus content hash/updated timestamp, bound to exactly one workflow step (unique index on `Role`).
+- **Purpose**: Holds a single prompt body plus content hash/updated timestamp. The link to a workflow step is owned from the step side (`WorkflowStepDefinitionEntity.PromptTemplateId`, SetNull on template delete); there is no unique index on `Role`.
 - **Roles** (`PromptRole`): every role is executable — custom steps run one-shot in the ordered walk exactly like built-ins, and a worker step's presence anchors Planner + first enabled Reviewer as its retry composite. Legacy vestige: a `PromptPackId` property remains but is unused (prompt packs were removed).
 
 ### `PromptVariableDefinition*` / `PromptVariableValueModel`
@@ -102,5 +102,5 @@ Storage-only pair with **no paired model classes** — built directly at capture
 
 - [[Architecture/Overview]] — High level structure of these models within the system.
 - [[Database/DbContext]] — Relationships, delete behavior and indexes as configured in `OnModelCreating`.
-- `IssueModel` / `IIssueService` have no dedicated wiki pages; see [[Architecture/IssueService]].
+- `IssueModel` / `IIssueService`: see [[Services/Issue Service]].
 - [[Database/Agent Stream Storage]] — full per-send storage design behind the `AgentStreamEntity` / `AgentStreamFrameEntity` entries above.

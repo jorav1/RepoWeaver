@@ -26,6 +26,7 @@ The theme provides a set of standard brushes used across the application:
 | Brush | Usage |
 | ------- | ------- |
 | `GoldBrush` | Primary buttons and active highlights. |
+| `GoldBrightBrush` | Button hover state (primary + secondary border). |
 | `SilverBrush` | Borders, dividers, and inactive text. |
 | `BackgroundBrush` | Main window background. |
 | `BackgroundSecondaryBrush` | Cards, panels, and list backgrounds. |
@@ -35,6 +36,8 @@ The theme provides a set of standard brushes used across the application:
 | `SuccessBrush` | Success indicators. |
 | `WarningBrush` | Warnings and "Modified" status. |
 | `ErrorBrush` | Error states and "Danger" buttons. |
+| `BorderBrush` | Default control border color from the palette. |
+| `OverlayBrush` | Dimmed overlay backdrop (e.g. behind the Markdown editor's hover surface). |
 
 ## Component Styles
 

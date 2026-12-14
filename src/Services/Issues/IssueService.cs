@@ -422,6 +422,17 @@ if (!response.IsSuccessStatusCode)
         issue.Status = status;
         issue.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task DeleteIssueAsync(Guid projectId, string remoteIssueId)
+    {
+        using var _db = await _dbFactory.CreateDbContextAsync();
+        var issue = await _db.Issues.FirstOrDefaultAsync(x => x.ProjectId == projectId && x.RemoteIssueId == remoteIssueId);
+        if (issue == null) return;
+
+        _db.Issues.Remove(issue);   // context rows cascade-delete per the DbContext configuration
+        await _db.SaveChangesAsync();
     }
 
     public async Task SaveIssueAsync(IssueModel issue)

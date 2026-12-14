@@ -40,11 +40,11 @@ To bridge the gap between remote issue metadata and local documentation. By down
 
 ## Implementation Details
 
-* **File I/O**: Plain BCL (`FileStream`/`Directory.CreateDirectory`) — this path does *not* go through `IStorageService`. Vision sidecars come from the LM Studio vision service.
+* **File I/O**: Plain BCL (`FileStream`/`Directory.CreateDirectory`) — this path does *not* go through `IStorageService`. Vision sidecars come from the OpenAI-compatible vision service (`IOpenAiVisionService`).
 * **Concurrency**: Utilizes `Task.WhenAll` and `ConcurrentBag` to perform high-speed parallel downloads.
 * **Data Model**: Leverages `IssueContextType.Document` to distinguish these assets from other context types like comments or URLs.
 
 ## Related
 
 * [[Integrations/Gitea Integration]]
-* [[Architecture/IssueService]]
+* [[Services/Issue Service]]

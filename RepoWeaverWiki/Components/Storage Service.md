@@ -38,5 +38,5 @@ The current implementation uses Avalonia's `StorageProvider` via the `Applicatio
 
 ## Related
 
-* [[Architecture/IssueService]] — Attachment pickers in the issues view feed its local context processing.
+* [[Services/Issue Service]] — Attachment pickers in the issues view feed its local context processing.
 * Callers today: create-new-project dialog (repo folder), issue context attachments (`IssueContextDialogViewModel`), and project settings (repository path).

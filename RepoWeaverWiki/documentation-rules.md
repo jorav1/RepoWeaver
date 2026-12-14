@@ -71,8 +71,8 @@ Correct:
 
 ```text
 [[Services/Workflow Service]]
-[[Components/Git Service]]
-[[Patterns/MVVM]]
+[[Architecture/Git Service]]
+[[Patterns/MVVM in Avalonia UI]]
 ```
 
 Never use Markdown links or filesystem paths.

@@ -35,9 +35,8 @@ sealed class Program
         using (var scope = provider.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<RepoWeaverDbContext>();
-            db.Database.EnsureCreated();
-            // Legacy databases created before the per-project variable index still carry a global UNIQUE(Name) index that breaks second-project creation — drop it; the model's composite index covers new schemas.
-            db.Database.ExecuteSqlRaw("DROP INDEX IF EXISTS \"IX_PromptVariableDefinitions_Name\"");
+            // Schema is managed by EF Core migrations (Data/Migrations): first run creates the DB, later runs apply new migrations.
+            db.Database.Migrate();
         }
 
         BuildAvaloniaApp()
@@ -117,6 +116,7 @@ sealed class Program
         services.AddTransient<IPromptService, PromptService>();
         services.AddTransient<ISettingsService, SettingsService>();
         services.AddTransient<IKnowledgeBaseService, KnowledgeBaseService>();
+        services.AddSingleton<IAppWikiService, AppWikiService>();
         services.AddTransient<IWorkflowService, WorkflowService>();
         services.AddTransient<IRepositoryService, RepositoryService>();
         services.AddTransient<IPromptParserService, PromptParserService>();
@@ -144,6 +144,7 @@ sealed class Program
         services.AddTransient<SecuritySettingsViewModel>();
         services.AddTransient<WorkflowSetupViewModel>();
         services.AddTransient<KnowledgeBaseViewModel>();
+        services.AddTransient<DocumentationViewModel>();
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.
