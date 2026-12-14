@@ -252,6 +252,24 @@ RepoWeaverWiki/                # Obsidian vault — the project's knowledge base
 
 C# / .NET 10 · Avalonia UI · EF Core + SQLite · LibGit2Sharp · [Pi](https://pi.dev) agent CLI (JSON-RPC over stdio) · Obsidian vault for project memory
 
+## Third-party licenses
+
+RepoWeaver bundles the following open-source libraries:
+
+| Library | License |
+| --- | --- |
+| [Avalonia UI](https://github.com/AvaloniaUI/Avalonia) (+ Desktop, Fluent theme, AvaloniaEdit) | MIT |
+| [Inter font](https://github.com/rsms/inter) (via `Avalonia.Fonts.Inter`) | SIL Open Font License 1.1 |
+| [LibGit2Sharp](https://github.com/libgit2/libgit2sharp) | MIT |
+| [Entity Framework Core](https://github.com/dotnet/efcore) + SQLite provider | MIT |
+| [SQLite](https://www.sqlite.org/) (via `SQLitePCLRaw.lib.e_sqlite3`) | Public domain |
+| [Microsoft.AspNetCore.DataProtection](https://github.com/dotnet/aspnetcore) | Apache-2.0 |
+| [Microsoft.Extensions.*](https://github.com/dotnet/extensions) (DI, Http, Caching.Memory) | MIT |
+| [System.Security.Cryptography.Xml](https://github.com/dotnet/runtime) | MIT |
+| [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | MIT |
+
+Test-only dependencies (xunit and coverlet.collector — Apache-2.0; Moq and Microsoft.NET.Test.Sdk — MIT) are not shipped. [Pi](https://pi.dev) and CodeGraph are external tools you install yourself — not bundled, governed by their own licenses.
+
 ## License
 
 [GNU Affero General Public License v3.0](LICENSE) — see [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) for the full text. Substantially modified versions must be licensed under the AGPL when offered over a network.
